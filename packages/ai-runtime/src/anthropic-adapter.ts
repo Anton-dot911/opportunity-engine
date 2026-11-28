@@ -19,7 +19,9 @@ export class AnthropicAdapter implements AIProviderAdapter {
     const maxRetries = Math.max(0, Math.min(request.maxRetries ?? 1, 3));
     const started = Date.now();
     let lastError: unknown;
+    let attempts = 0;
     for (let attempt = 1; attempt <= maxRetries + 1; attempt++) {
+      attempts = attempt;
       try {
         const response = await fetch(this.endpoint, {
           method: 'POST',
@@ -57,7 +59,7 @@ export class AnthropicAdapter implements AIProviderAdapter {
           promptVersion: request.prompt.version,
           usage: { inputTokens, outputTokens, totalTokens: inputTokens === null || outputTokens === null ? null : inputTokens + outputTokens },
           durationMs: Date.now() - started,
-          attempts: attempt,
+          attempts,
         };
       } catch (error) {
         lastError = error;
@@ -67,7 +69,7 @@ export class AnthropicAdapter implements AIProviderAdapter {
       }
     }
     if (lastError instanceof Error) {
-      Object.assign(lastError, { attempts: Math.min(maxRetries + 1, lastError && 'attempts' in lastError ? Number(lastError.attempts) : maxRetries + 1) });
+      Object.assign(lastError, { attempts });
       throw lastError;
     }
     throw new Error('AI_RUNTIME_EXECUTION_FAILED');
