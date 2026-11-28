@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS opportunity_research_runs (
   opportunity_id UUID NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE,
   research_id UUID NOT NULL REFERENCES opportunity_research(id) ON DELETE CASCADE,
   ai_run_id UUID NULL,
-  status TEXT NOT NULL CHECK (status IN ('succeeded','failed')),
+  status TEXT NOT NULL CHECK (status IN ('running','succeeded','failed')),
   iteration INTEGER NOT NULL CHECK (iteration >= 1),
   input_snapshot JSONB NOT NULL,
   output_snapshot JSONB NULL,
