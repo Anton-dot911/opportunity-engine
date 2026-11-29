@@ -39,6 +39,8 @@ pnpm dev
 - `POST/GET /api/opportunities/:id/feedback` — record realized outcomes and operator-entered lessons.
 - `POST /api/learning/insights/generate`, `GET /api/learning/insights`, `PATCH /api/learning/insights/:id/review`, `GET /api/learning/insights/:id/reviews` — generate and review recurring learning candidates.
 - `POST /api/opportunities/:id/research/run` — run one bounded AI research cycle (requires configured AI provider).
+- `POST /api/opportunities/:id/research/sources` — fetch up to five operator-supplied article URLs under `RESEARCH_ALLOWED_HOSTS` and store provenance-linked documents.
+- `GET /api/opportunities/:id/research/sources` — list source records linked to an opportunity's research.
 
 Source types: `url`, `rss`, `atom`, `upload`, `api`.
 
