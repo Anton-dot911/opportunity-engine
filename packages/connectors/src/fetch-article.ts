@@ -68,9 +68,9 @@ export async function fetchArticleHtml(input: string, options: ArticleFetcherOpt
       ? await validateArticleUrl(current, options.resolveHost)
       : new URL(current);
     if (options.allowedHosts?.length) {
-      const hostname = url.hostname.toLowerCase().replace(/\\.$/, '');
+      const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
       const allowed = options.allowedHosts.some((entry) => {
-        const domain = entry.toLowerCase().trim().replace(/^\\*\\./, '').replace(/\\.$/, '');
+        const domain = entry.toLowerCase().trim().replace(/^\*\./, '').replace(/\.$/, '');
         return hostname === domain || hostname.endsWith('.' + domain);
       });
       if (!allowed) throw new Error('RESEARCH_SOURCE_HOST_NOT_ALLOWED');
