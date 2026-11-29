@@ -94,7 +94,8 @@ export class ResearchLoopService {
       const findings = result.output.findings.map((finding) => ({
         ...finding,
         source: 'ai_research_candidate',
-        verified: finding.status === 'evidence_backed',
+        verified: false,
+        verificationStatus: 'needs_operator_review',
       }));
       const evidence = result.output.findings.flatMap((finding) =>
         finding.evidenceIds.map((evidenceId) => ({ evidenceId, claim: finding.claim, source: 'opportunity_evidence_snapshot' })),
