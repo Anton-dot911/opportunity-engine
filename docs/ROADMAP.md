@@ -42,7 +42,7 @@
 | Opportunity Engine | Structured business case and value capture | Opportunity includes target, mechanism, economics, risks, unknowns |
 | Validation | Research tasks and evidence updates | Unknowns marked supported/contradicted/unresolved |
 | Ranking | Explainable deterministic scores | Reproducible score breakdown |
-| External Research Connector | Retrieve new sources under allowlists, provenance and rate limits | Each fetched item is stored with source URL, timestamp, content hash and evidence linkage |
+| External Research Connector | Retrieve new sources under allowlists, provenance and rate limits | Each fetched item is stored with source URL, timestamp, content hash and evidence linkage || External Research Connector v1 | Operator-supplied URL intake with host allowlist, secure retrieval, extraction and opportunity provenance | Retrieved documents are persisted and linked to the selected research record; duplicates are suppressed |
 | Research Loop v2 | Multi-step evidence acquisition using approved connectors | Tasks can request new sources; every claim is traceable; budget/iteration stop conditions are enforced |
 | Experiments | Operator-approved tracking | Outcome updates context and opportunity history |
 
