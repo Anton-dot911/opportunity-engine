@@ -35,6 +35,19 @@ The endpoint selects exactly the requested opportunity. It does not autonomously
 - The loop does not modify opportunity status, economics, score, ranking, score weights, or opportunity-generation rules.
 - The next action is advisory and requires operator review.
 
+## External source intake v1
+
+An operator can submit up to five candidate article URLs for a selected opportunity:
+
+- `POST /api/opportunities/:id/research/sources` with `{ "urls": ["https://..."] }`
+- `GET /api/opportunities/:id/research/sources` lists stored source provenance.
+
+Retrieval is disabled unless `RESEARCH_ALLOWED_HOSTS` contains a comma-separated host allowlist. Entries match the exact host and its subdomains. Every redirect target is checked against the same allowlist, and the existing secure HTTP transport enforces public-address DNS pinning, bounded redirects, timeout, HTML content type and response-size limits. Retrieved HTML is reduced to normalized article text; raw HTML is not stored.
+
+The article is persisted as a processed document and linked to the selected opportunity's research record. URL, canonical URL, fetch timestamp, content hash, content type, extractor version and available article metadata are retained. Duplicate URL/content hashes for the same opportunity are not linked twice.
+
+This is an operator-supplied URL intake, not a search engine. It does not autonomously discover URLs, run AI analysis on retrieved documents, mark claims verified, or change opportunity scores/status. The operator must review retrieved sources before relying on them.
+
 ## Next capability
 
 Research Loop v2 should add an explicitly permissioned external research connector. New retrieved documents must preserve URL, retrieval time, content hash, source identity and evidence provenance before an AI finding can cite them.
