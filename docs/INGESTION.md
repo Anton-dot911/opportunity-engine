@@ -40,6 +40,14 @@ Extraction:
 - Title, canonical URL, byline, excerpt, site name, publication time, language, content hash, extractor version, and extraction method are returned when available.
 - Raw HTML is not persisted by this extractor.
 
+## External research source intake
+
+The operator can submit up to five article URLs to `POST /api/opportunities/:id/research/sources`. Retrieval requires `RESEARCH_ALLOWED_HOSTS`, a comma-separated list of approved domains. A domain entry also permits its subdomains. Redirect destinations are checked against the same allowlist.
+
+Successful retrieval uses the secure HTTP transport, validates public DNS addresses and pins the selected address for the request. HTML is extracted to normalized article text and stored as a processed document. A provenance record links the document to the opportunity's research record and stores submitted URL, canonical URL, fetch timestamp, content hash and extraction metadata. Duplicate URL/content hashes for the same opportunity are not linked twice.
+
+This endpoint accepts URLs supplied by an operator; it does not discover sources through web search. It does not treat retrieved text as verified evidence or automatically update opportunity assessments.
+
 ## Security limitations
 
 DNS validation currently happens before the HTTP request, but the HTTP client resolves the hostname again. This leaves a DNS-rebinding/TOCTOU SSRF gap. IPv6 special-address classification also requires a dedicated audit. These connectors should not be exposed as public fetch services until address pinning and network-level egress controls are implemented.
