@@ -16,6 +16,13 @@ export function registerExternalResearchRoutes(
     env.RESEARCH_ALLOWED_HOSTS.split(',').map((host) => host.trim()).filter(Boolean),
   ),
 ) {
+  app.get('/api/opportunities/:id/research/sources', async (request, reply) => {
+    const params = paramsSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send({ error: 'VALIDATION_ERROR' });
+    try { return await service.listSources(params.data.id); }
+    catch (error) { app.log.error(error); return reply.code(503).send({ error: 'EXTERNAL_RESEARCH_UNAVAILABLE' }); }
+  });
+
   app.post('/api/opportunities/:id/research/sources', async (request, reply) => {
     const params = paramsSchema.safeParse(request.params);
     const body = bodySchema.safeParse(request.body);
