@@ -50,6 +50,6 @@ This endpoint accepts URLs supplied by an operator; it does not discover sources
 
 ## Security limitations
 
-DNS validation currently happens before the HTTP request, but the HTTP client resolves the hostname again. This leaves a DNS-rebinding/TOCTOU SSRF gap. IPv6 special-address classification also requires a dedicated audit. These connectors should not be exposed as public fetch services until address pinning and network-level egress controls are implemented.
+The shared secure HTTP transport validates all DNS answers and pins the selected public address for each request; redirects are handled manually and revalidated. This reduces DNS-rebinding/TOCTOU exposure. Network-level egress controls, authentication and rate limiting are still required before exposing fetch endpoints publicly.
 
 The ingestion API has no authentication or rate limiting. CORS is not an access-control mechanism; deployment must remain local/private until authentication and outbound network controls are added.
