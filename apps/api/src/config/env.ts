@@ -14,6 +14,7 @@ const envSchema = z.object({
   AI_INPUT_COST_PER_MILLION: z.preprocess((value) => value === '' ? undefined : value, z.coerce.number().nonnegative().optional()),
   AI_OUTPUT_COST_PER_MILLION: z.preprocess((value) => value === '' ? undefined : value, z.coerce.number().nonnegative().optional()),
   RESEARCH_MAX_ITERATIONS: z.coerce.number().int().min(1).max(10).default(5),
+  RESEARCH_ALLOWED_HOSTS: z.string().default(''),
 });
 
 export const env = envSchema.parse(process.env);
