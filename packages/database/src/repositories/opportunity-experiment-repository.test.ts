@@ -39,7 +39,9 @@ describe('OpportunityExperimentRepository', () => {
   });
 
   it('does not write a result when the experiment is not in progress', async () => {
-    client.query.mockResolvedValueOnce({ rows: [] });
+    client.query
+      .mockResolvedValueOnce({ rows: [] }) // BEGIN
+      .mockResolvedValueOnce({ rows: [] }); // No in-progress experiment found
     const result = await new OpportunityExperimentRepository().complete('experiment-1', { outcome: 'inconclusive' });
     expect(result).toBeNull();
     expect(client.query.mock.calls.map(([sql]) => sql)).toEqual(['BEGIN', expect.stringContaining('FOR UPDATE'), 'ROLLBACK']);
