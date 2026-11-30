@@ -16,6 +16,7 @@ import { registerOpportunityResearchRoutes } from './opportunities/opportunity-r
 import { registerOpportunityScoringRoutes } from './opportunities/opportunity-scoring-routes.js';
 import { registerOpportunityRankingRoutes } from './opportunities/opportunity-ranking-routes.js';
 import { registerOpportunityFeedbackRoutes } from './opportunities/opportunity-feedback-routes.js';
+import { registerOpportunityExperimentRoutes } from './opportunities/opportunity-experiment-routes.js';
 import { registerOpportunityLearningRoutes } from './learning/opportunity-learning-routes.js';
 import { registerResearchLoopRoutes } from './research/research-loop-routes.js';
 import { registerExternalResearchRoutes } from './research/external-research-routes.js';
@@ -56,6 +57,7 @@ export function buildApp() {
   registerOpportunityScoringRoutes(app);
   registerOpportunityRankingRoutes(app);
   registerOpportunityFeedbackRoutes(app);
+  registerOpportunityExperimentRoutes(app);
   registerOpportunityLearningRoutes(app);
   registerResearchLoopRoutes(app);
   registerExternalResearchRoutes(app);

@@ -37,6 +37,9 @@ pnpm dev
 - `POST/GET /api/opportunities/:id/scores` — create and inspect immutable operator-assessed score snapshots.
 - `GET /api/opportunities/ranking` — deterministic advisory ranking; does not change opportunity lifecycle.
 - `POST/GET /api/opportunities/:id/feedback` — record realized outcomes and operator-entered lessons.
+- `POST/GET /api/opportunities/:id/experiments` — create draft experiments and list opportunity experiments.
+- `POST /api/experiments/:id/approve` and `POST /api/experiments/:id/start` — explicit approval and start transitions.
+- `POST /api/experiments/:id/results` — record a completed experiment result; atomically creates linked feedback for Learning.
 - `POST /api/learning/insights/generate`, `GET /api/learning/insights`, `PATCH /api/learning/insights/:id/review`, `GET /api/learning/insights/:id/reviews` — generate and review recurring learning candidates.
 - `POST /api/opportunities/:id/research/run` — run one bounded AI research cycle (requires configured AI provider).
 - `POST /api/opportunities/:id/research/sources` — fetch up to five operator-supplied article URLs under `RESEARCH_ALLOWED_HOSTS` and store provenance-linked documents.
@@ -65,6 +68,6 @@ pnpm build
 - Article-fetching connector with HTTP(S) validation, bounded redirects, timeout, response-type checks, and streamed byte limit
 - Readability-based article extraction with metadata, normalized text, and SHA-256 content hash
 
-The operator workflow now includes opportunity validation, structured research records, immutable scoring snapshots, deterministic ranking, realized-outcome feedback, and human-reviewed recurring Learning Insights. AI Runtime v1 and the first operator-triggered Research Loop v1 are implemented as bounded, provider-adaptable components. Research Loop v2 also analyzes up to 10 provenance-linked external documents (6,000-character excerpts each) previously retrieved through operator-supplied URLs. Source citations are validated, but AI findings remain unverified and require operator review. It does not discover URLs or fetch arbitrary sources during AI execution. Full-page extraction is available as a connector primitive but is not yet wired into the ingestion endpoint or persisted to the document pipeline. Scheduled polling and manual URL/document ingestion remain outstanding.
+The operator workflow now includes opportunity validation, structured research records, an operator-approved Experiment Tracker with immutable results linked into append-only Feedback, immutable scoring snapshots, deterministic ranking, realized-outcome feedback, and human-reviewed recurring Learning Insights. AI Runtime v1 and the first operator-triggered Research Loop v1 are implemented as bounded, provider-adaptable components. Research Loop v2 also analyzes up to 10 provenance-linked external documents (6,000-character excerpts each) previously retrieved through operator-supplied URLs. Source citations are validated, but AI findings remain unverified and require operator review. It does not discover URLs or fetch arbitrary sources during AI execution. Full-page extraction is available as a connector primitive but is not yet wired into the ingestion endpoint or persisted to the document pipeline. Scheduled polling and manual URL/document ingestion remain outstanding.
 
 See [docs/INGESTION.md](./docs/INGESTION.md) for ingestion limits and security notes, [PLAN.md](./PLAN.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), and [docs/ROADMAP.md](./docs/ROADMAP.md).
