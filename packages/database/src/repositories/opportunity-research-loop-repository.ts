@@ -24,15 +24,43 @@ export class OpportunityResearchLoopRepository {
     const signals = Array.isArray(evidence?.signals) ? evidence.signals : [];
     const evidenceRecords = signals.map((signal) => ({
       id: String(signal.signal_id ?? ''),
+      sourceType: 'opportunity_signal' as const,
       summary: String(signal.summary ?? ''),
       documentId: signal.document_id ?? null,
       contribution: signal.contribution ?? null,
     })).filter((item) => item.id);
+    const externalSources = research.rows[0]
+      ? await pool.query(
+          `SELECT s.id AS source_id, s.document_id, s.source_url, s.canonical_url,
+                  s.title, s.content_hash, s.fetched_at, s.metadata,
+                  LEFT(COALESCE(d.content, ''), 6000) AS content_excerpt
+           FROM opportunity_research_sources s
+           JOIN documents d ON d.id = s.document_id
+           WHERE s.opportunity_id = $1 AND s.research_id = $2
+             AND d.processing_status = 'processed'
+           ORDER BY s.fetched_at DESC, s.id ASC
+           LIMIT 10`,
+          [opportunityId, research.rows[0].id],
+        )
+      : { rows: [] };
+    const externalEvidenceRecords = externalSources.rows.map((source) => ({
+      id: String(source.source_id),
+      sourceType: 'external_document',
+      summary: String(source.title ?? source.canonical_url),
+      documentId: source.document_id,
+      sourceUrl: source.source_url,
+      canonicalUrl: source.canonical_url,
+      contentHash: source.content_hash,
+      fetchedAt: source.fetched_at,
+      contentExcerpt: source.content_excerpt,
+      metadata: source.metadata,
+    })).filter((item) => item.id && item.contentExcerpt);
     return {
       opportunity: opportunity.rows[0],
       research: research.rows[0] ?? null,
       acceptedLearningInsights: learning.rows,
-      evidenceRecords,
+      evidenceRecords: [...evidenceRecords, ...externalEvidenceRecords],
+      externalSourceCount: externalEvidenceRecords.length,
     };
   }
 

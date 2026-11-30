@@ -1,0 +1,53 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const db = vi.hoisted(() => ({ query: vi.fn() }));
+vi.mock('../pool.js', () => ({ pool: db }));
+
+import { OpportunityResearchLoopRepository } from './opportunity-research-loop-repository.js';
+
+describe('OpportunityResearchLoopRepository external evidence context', () => {
+  beforeEach(() => db.query.mockReset());
+
+  it('loads processed provenance-linked external documents alongside opportunity signals', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ id: 'op-1', evidence: { signals: [{ signal_id: 'signal-1', summary: 'Signal summary' }] } }] })
+      .mockResolvedValueOnce({ rows: [{ id: 'research-1', questions: [], findings: [], evidence: [], unknowns: [] }] })
+      .mockResolvedValueOnce({ rows: [{ id: 'learning-1', status: 'accepted' }] })
+      .mockResolvedValueOnce({ rows: [{
+        source_id: 'source-1',
+        document_id: 'document-1',
+        source_url: 'https://example.com/source',
+        canonical_url: 'https://example.com/canonical',
+        title: 'External source',
+        content_hash: 'sha256:abc',
+        fetched_at: '2026-11-30T10:00:00.000Z',
+        metadata: { provenance: { contentType: 'text/html' } },
+        content_excerpt: 'Source-reported market observation',
+      }] });
+
+    const result = await new OpportunityResearchLoopRepository().loadInput('op-1');
+
+    expect(result?.evidenceRecords).toEqual([
+      expect.objectContaining({ id: 'signal-1', summary: 'Signal summary' }),
+      expect.objectContaining({
+        id: 'source-1',
+        sourceType: 'external_document',
+        documentId: 'document-1',
+        sourceUrl: 'https://example.com/source',
+        canonicalUrl: 'https://example.com/canonical',
+        contentHash: 'sha256:abc',
+        contentExcerpt: 'Source-reported market observation',
+      }),
+    ]);
+    expect(result?.externalSourceCount).toBe(1);
+    expect(db.query.mock.calls[3]?.[0]).toContain("d.processing_status = 'processed'");
+    expect(db.query.mock.calls[3]?.[0]).toContain('LEFT(COALESCE(d.content, \'\'), 6000)');
+    expect(db.query.mock.calls[3]?.[0]).toContain('LIMIT 10');
+  });
+
+  it('returns no evidence context when the opportunity does not exist', async () => {
+    db.query.mockResolvedValueOnce({ rows: [] });
+    await expect(new OpportunityResearchLoopRepository().loadInput('missing')).resolves.toBeNull();
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+});
