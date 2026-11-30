@@ -32,13 +32,13 @@ export class OpportunityResearchLoopRepository {
       ? await pool.query(
           `SELECT s.id AS source_id, s.document_id, s.source_url, s.canonical_url,
                   s.title, s.content_hash, s.fetched_at, s.metadata,
-                  LEFT(COALESCE(d.content, ''), 12000) AS content_excerpt
+                  LEFT(COALESCE(d.content, ''), 6000) AS content_excerpt
            FROM opportunity_research_sources s
            JOIN documents d ON d.id = s.document_id
            WHERE s.opportunity_id = $1 AND s.research_id = $2
              AND d.processing_status = 'processed'
            ORDER BY s.fetched_at DESC, s.id ASC
-           LIMIT 20`,
+           LIMIT 10`,
           [opportunityId, research.rows[0].id],
         )
       : { rows: [] };
