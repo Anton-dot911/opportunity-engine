@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-## Current milestone: AI Runtime v1 + Research Loop v1
+## Current milestone: Research Loop v2 — external evidence analysis
 
 ### Completed
 - [x] Foundation: workspace, PWA, API, PostgreSQL, migrations, CI.
@@ -22,6 +22,7 @@
 - [x] Opportunity Learning v1: recurring factors across distinct opportunities, explicit human review and append-only review history.
 - [x] AI Runtime v1: provider-neutral structured generation interface, Anthropic adapter, versioned prompts, timeout/retry, execution logs, token tracking and optional cost estimate.
 - [x] Research Loop v1 first controlled cycle: operator-triggered one-iteration research over stored evidence and accepted Learning Insights; validates evidence references and records an advisory next action.
+- [x] Research Loop v2 evidence analysis: include provenance-linked external source excerpts in bounded AI context, validate source citations, and keep every generated finding unverified pending operator review.
 
 ### Current implementation limitations
 - Signal and entity extraction are deterministic heuristics; false positives are expected and require review.
@@ -31,7 +32,7 @@
 - Opportunity Engine v1 is deterministic; the initial mechanism gate is heuristic and intentionally conservative. Economics are unknown/null until supported by evidence.
 - Manual URL/document ingestion and scheduled collection remain future work.
 - Context Package creation/retrieval exists, but current Research Loop consumes the opportunity evidence snapshot and accepted Learning Insights directly; broader package-based context assembly remains a follow-up.
-- External Research Connector v1 accepts operator-supplied URLs only. It does not discover URLs or automatically feed retrieved documents into AI Research Loop v1; operator review is required.
+- External Research Connector v1 accepts operator-supplied URLs only. Research Loop v2 analyzes linked documents on the next operator-triggered cycle; it does not discover URLs or fetch sources autonomously.
 - AI Runtime v1 currently ships one concrete provider adapter (Anthropic); the provider-neutral contract/factory is in place for additional adapters. Cost is estimated only when explicit token rates are configured.
 
 ### Next milestones
@@ -43,8 +44,7 @@
 | Validation | Research tasks and evidence updates | Unknowns marked supported/contradicted/unresolved |
 | Ranking | Explainable deterministic scores | Reproducible score breakdown |
 | External Research Connector v1 | Operator-supplied URL intake with host allowlist, secure retrieval, extraction and opportunity provenance | Retrieved documents are persisted and linked to the selected research record; duplicates are suppressed |
-| Research Loop v2 | Multi-step evidence acquisition using approved connectors | Tasks can request new sources; every claim is traceable; budget/iteration stop conditions are enforced |
-| Research Loop v2 | Multi-step evidence acquisition using approved connectors | Tasks can request new sources; every claim is traceable; budget/iteration stop conditions are enforced |
+| Research Loop v2 | Analyze operator-retrieved source documents with provenance and review gates | Each finding cites supplied source IDs; no finding is auto-verified; context size and iteration limits are enforced |
 | Experiments | Operator-approved tracking | Outcome updates context and opportunity history |
 
 ## Delivery policy
