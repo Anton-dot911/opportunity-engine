@@ -21,7 +21,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 ## 3. MVP scope
 
-Included: configurable sources; RSS/Atom ingestion; document normalization and deduplication; signal/entity/hypothesis extraction; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; explainable operator-assessed scoring; deterministic ranking; realized-outcome feedback; reviewed Learning Insights; provider-neutral AI Runtime v1; and a bounded operator-triggered Research Loop with provenance-linked external source analysis and human review.
+Included: configurable sources; RSS/Atom ingestion; document normalization and deduplication; signal/entity/hypothesis extraction; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; explainable operator-assessed scoring; deterministic ranking; realized-outcome feedback; reviewed Learning Insights; provider-neutral AI Runtime v1; a bounded operator-triggered Research Loop with provenance-linked external source analysis and human review; and an operator-approved Experiment Tracker with immutable result capture and feedback linkage.
 
 Out of scope initially: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; model training; large multi-agent framework; microservices/Kubernetes; complex forecasts presented as certainty; mandatory vector database before semantic retrieval is needed.
 
@@ -123,8 +123,9 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Opportunity Feedback v1 is implemented: append-only operator-recorded outcomes, actual metrics, and lessons.
 - Opportunity Learning v1 is implemented: repeated success/failure factors across distinct opportunities, explicit human review, and append-only review history. Accepted insights are available as optional research context, not as automatic policy.
 - AI Runtime v1 is implemented with a provider-neutral adapter contract and initial Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token usage, and optional cost estimation.
-- Research Loop v1 is implemented as one operator-triggered bounded cycle over stored opportunity evidence and accepted Learning Insights. External web research and automatic opportunity/score/ranking changes remain out of scope.
+- Research Loop v1/v2 is implemented as one operator-triggered bounded cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights. Findings remain unverified pending operator review.
+- Experiment Tracker v1 is implemented: experiments are drafts until explicit operator approval, must be started after approval, and complete with one immutable result. Completion atomically appends linked Opportunity Feedback for the existing Learning pipeline. No experiment executes external actions or changes Opportunity status, scores, or ranking.
 
 ## 13. Next implementation step
 
-Verify AI Runtime v1 and Research Loop v1 through CI and a configured-provider end-to-end run. Then add a separately permissioned external research connector that can retrieve new sources, preserve source provenance, and enforce source allowlists/rate limits. Do not add autonomous spending, outreach, publishing, automatic opportunity status transitions, or score/ranking/weight recalibration. Keep Context Layer promotion and Learning Insight acceptance under operator control. Keep context infrastructure domain-agnostic and avoid adding a vector database until retrieval requirements justify it.
+Verify Experiment Tracker v1 through CI and a database-backed lifecycle test. Then consider an operator-facing experiment review workflow and controlled experiment templates. Do not add autonomous spending, outreach, publishing, automatic opportunity status transitions, or score/ranking/weight recalibration. Keep Context Layer promotion and Learning Insight acceptance under operator control. Keep context infrastructure domain-agnostic and avoid adding a vector database until retrieval requirements justify it.
