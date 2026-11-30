@@ -16,6 +16,7 @@ describe('OpportunityExperimentRepository', () => {
   it('atomically stores the result, appends feedback, and completes the experiment', async () => {
     client.query
       .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: 'experiment-1', opportunity_id: 'opportunity-1', validation_id: null }] })
       .mockResolvedValueOnce({ rows: [{ id: 'result-1', outcome: 'confirmed' }] })
       .mockResolvedValueOnce({ rows: [{ id: 'feedback-1' }] })
       .mockResolvedValueOnce({ rows: [{ id: 'experiment-1', status: 'completed' }] });
@@ -31,8 +32,8 @@ describe('OpportunityExperimentRepository', () => {
       result: { id: 'result-1', outcome: 'confirmed' },
     });
     expect(client.query.mock.calls[0]?.[0]).toBe('BEGIN');
-    expect(client.query.mock.calls[2]?.[0]).toContain('INSERT INTO opportunity_feedback');
-    expect(client.query.mock.calls[2]?.[1]?.[3]).toBe('achieved');
+    expect(client.query.mock.calls[3]?.[0]).toContain('INSERT INTO opportunity_feedback');
+    expect(client.query.mock.calls[3]?.[1]?.[3]).toBe('achieved');
     expect(client.query.mock.calls.at(-1)?.[0]).toBe('COMMIT');
     expect(client.release).toHaveBeenCalledOnce();
   });
