@@ -1,6 +1,3 @@
-ALTER TABLE opportunity_feedback
-  ADD COLUMN IF NOT EXISTS experiment_id UUID NULL REFERENCES opportunity_experiments(id) ON DELETE SET NULL;
-
 CREATE TABLE IF NOT EXISTS opportunity_experiments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   opportunity_id UUID NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE,
@@ -44,5 +41,8 @@ CREATE TABLE IF NOT EXISTS opportunity_experiment_results (
 
 CREATE INDEX IF NOT EXISTS opportunity_experiment_results_created_idx
   ON opportunity_experiment_results(created_at DESC);
+ALTER TABLE opportunity_feedback
+  ADD COLUMN IF NOT EXISTS experiment_id UUID NULL REFERENCES opportunity_experiments(id) ON DELETE SET NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS opportunity_feedback_experiment_unique
   ON opportunity_feedback(experiment_id) WHERE experiment_id IS NOT NULL;
