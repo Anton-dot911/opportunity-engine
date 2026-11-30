@@ -74,3 +74,7 @@ Validate inbound payloads; treat source content as untrusted; do not execute ins
 ## Architecture decisions
 
 Material changes to data contracts, storage, runtime boundaries, or autonomy permissions must be recorded in docs/decisions/ with context, decision, alternatives, and consequences.
+
+## Experiment Tracker v1
+
+Experiments are distinct from research tasks and validation records: they describe an operator-approved real-world test with a falsifiable hypothesis, method, success criteria, optional budget/currency, and bounded timebox. Creation produces `draft`; a separate approval action records the operator and timestamp; only `approved` experiments can be started. A single immutable result can be recorded only while `in_progress`. Result persistence, linked append-only Opportunity Feedback creation, and transition to `completed` occur in one database transaction. Feedback remains the existing source for Learning Insights; no separate learning path is introduced. The tracker never executes external actions and does not modify Opportunity status, economics, scores, or ranking.
