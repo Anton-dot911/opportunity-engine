@@ -24,6 +24,7 @@ export class OpportunityResearchLoopRepository {
     const signals = Array.isArray(evidence?.signals) ? evidence.signals : [];
     const evidenceRecords = signals.map((signal) => ({
       id: String(signal.signal_id ?? ''),
+      sourceType: 'opportunity_signal' as const,
       summary: String(signal.summary ?? ''),
       documentId: signal.document_id ?? null,
       contribution: signal.contribution ?? null,
