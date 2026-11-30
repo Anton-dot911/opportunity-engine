@@ -1,6 +1,6 @@
 # Implementation Roadmap
 
-## Current milestone: Research Loop v2 — external evidence analysis
+## Current milestone: Experiment Tracker v1
 
 ### Completed
 - [x] Foundation: workspace, PWA, API, PostgreSQL, migrations, CI.
@@ -23,6 +23,7 @@
 - [x] AI Runtime v1: provider-neutral structured generation interface, Anthropic adapter, versioned prompts, timeout/retry, execution logs, token tracking and optional cost estimate.
 - [x] Research Loop v1 first controlled cycle: operator-triggered one-iteration research over stored evidence and accepted Learning Insights; validates evidence references and records an advisory next action.
 - [x] Research Loop v2 evidence analysis: include provenance-linked external source excerpts in bounded AI context, validate source citations, and keep every generated finding unverified pending operator review.
+- [x] Experiment Tracker v1: operator-approved experiment lifecycle, immutable result record, and automatic append-only feedback linkage.
 
 ### Current implementation limitations
 - Signal and entity extraction are deterministic heuristics; false positives are expected and require review.
@@ -45,7 +46,7 @@
 | Ranking | Explainable deterministic scores | Reproducible score breakdown |
 | External Research Connector v1 | Operator-supplied URL intake with host allowlist, secure retrieval, extraction and opportunity provenance | Retrieved documents are persisted and linked to the selected research record; duplicates are suppressed |
 | Research Loop v2 | Analyze operator-retrieved source documents with provenance and review gates | Each finding cites supplied source IDs; no finding is auto-verified; context size and iteration limits are enforced |
-| Experiments | Operator-approved tracking | Outcome updates context and opportunity history |
+| Experiment Tracker v1 | Draft → explicit approval → start → immutable result; result creates linked feedback for Learning | Only approved experiments can start; completed results appear in Feedback and are eligible for reviewed Learning Insights |
 
 ## Delivery policy
 
