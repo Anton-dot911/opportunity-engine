@@ -21,7 +21,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 ## 3. MVP scope
 
-Included: configurable sources; RSS/Atom ingestion; document normalization and deduplication; signal/entity/hypothesis extraction; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; explainable operator-assessed scoring; deterministic ranking; realized-outcome feedback; reviewed Learning Insights; provider-neutral AI Runtime v1; and one bounded operator-triggered Research Loop cycle.
+Included: configurable sources; RSS/Atom ingestion; document normalization and deduplication; signal/entity/hypothesis extraction; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; explainable operator-assessed scoring; deterministic ranking; realized-outcome feedback; reviewed Learning Insights; provider-neutral AI Runtime v1; and a bounded operator-triggered Research Loop with provenance-linked external source analysis and human review.
 
 Out of scope initially: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; model training; large multi-agent framework; microservices/Kubernetes; complex forecasts presented as certainty; mandatory vector database before semantic retrieval is needed.
 
@@ -88,7 +88,7 @@ Generate research tasks for critical unknowns; attach evidence; mark claims supp
 Implement deterministic component scoring and versioned breakdown. Exit: reproducible, comparable rankings.
 
 ### Phase 10 — Bounded Research Loop
-Plan and execute permitted research tasks with budgets, iteration limits, timeouts, evidence validation, and audit trail. Exit: a controlled cycle produces reviewable tasks/findings/unknowns and an advisory next action, while respecting autonomy boundaries.
+Plan and execute permitted research tasks with budgets, iteration limits, timeouts, provenance-linked external source context, evidence-reference validation, and audit trail. AI findings remain unverified until operator review. Exit: a controlled cycle produces reviewable tasks/findings/unknowns and an advisory next action, while respecting autonomy boundaries.
 
 ### Phase 11 — Experiments and Feedback
 Track operator-approved experiments and actual outcomes; feed lessons into context. Exit: experiment results update opportunity history and knowledge.
