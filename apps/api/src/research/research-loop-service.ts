@@ -46,10 +46,13 @@ export class ResearchLoopService {
         unknowns: research.unknowns,
       },
       evidenceRecords: loaded.evidenceRecords,
+      externalSourceCount: loaded.externalSourceCount,
       acceptedLearningInsights: loaded.acceptedLearningInsights,
       guardrails: {
         maxTasks: 20,
         evidenceMustReferenceProvidedIds: true,
+        externalSourcesAreUntrustedContext: true,
+        externalSourceClaimsRequireOperatorReview: true,
         acceptedLearningIsContextOnly: true,
         noOpportunityStatusOrScoreChanges: true,
       },
@@ -98,7 +101,12 @@ export class ResearchLoopService {
         verificationStatus: 'needs_operator_review',
       }));
       const evidence = result.output.findings.flatMap((finding) =>
-        finding.evidenceIds.map((evidenceId) => ({ evidenceId, claim: finding.claim, source: 'opportunity_evidence_snapshot' })),
+        finding.evidenceIds.map((evidenceId) => ({
+          evidenceId,
+          claim: finding.claim,
+          sourceType: loaded.evidenceRecords.find((record) => record.id === evidenceId)?.sourceType ?? 'opportunity_signal',
+          verificationStatus: 'unverified',
+        })),
       );
       const saved = await this.loopRepository.saveRun({
         researchId: research.id, runId, outputSnapshot: result.output,
@@ -112,6 +120,7 @@ export class ResearchLoopService {
         nextActionRationale: result.output.nextActionRationale,
         usage: result.usage,
         estimatedCostUsd,
+        externalSourcesAvailable: loaded.externalSourceCount,
       };
     } catch (error) {
       const code = error instanceof Error && 'code' in error ? String(error.code) : 'AI_RESEARCH_EXECUTION_FAILED';
