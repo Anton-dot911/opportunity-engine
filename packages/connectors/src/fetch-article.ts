@@ -12,6 +12,7 @@ export type ArticleFetcherOptions = {
   maxRedirects?: number;
   fetchImpl?: typeof fetch;
   resolveHost?: ResolveHost;
+  allowedHosts?: string[];
 };
 
 const DEFAULTS = { timeoutMs: 8000, maxBytes: 1_000_000, maxRedirects: 4 };
@@ -66,6 +67,14 @@ export async function fetchArticleHtml(input: string, options: ArticleFetcherOpt
     const url = options.fetchImpl
       ? await validateArticleUrl(current, options.resolveHost)
       : new URL(current);
+    if (options.allowedHosts?.length) {
+      const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+      const allowed = options.allowedHosts.some((entry) => {
+        const domain = entry.toLowerCase().trim().replace(/^\*\./, '').replace(/\.$/, '');
+        return hostname === domain || hostname.endsWith('.' + domain);
+      });
+      if (!allowed) throw new Error('RESEARCH_SOURCE_HOST_NOT_ALLOWED');
+    }
     const response = options.fetchImpl
       ? await options.fetchImpl(url, {
           redirect: 'manual',

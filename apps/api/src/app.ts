@@ -18,6 +18,7 @@ import { registerOpportunityRankingRoutes } from './opportunities/opportunity-ra
 import { registerOpportunityFeedbackRoutes } from './opportunities/opportunity-feedback-routes.js';
 import { registerOpportunityLearningRoutes } from './learning/opportunity-learning-routes.js';
 import { registerResearchLoopRoutes } from './research/research-loop-routes.js';
+import { registerExternalResearchRoutes } from './research/external-research-routes.js';
 
 const createSourceSchema = z.object({
   name: z.string().trim().min(1).max(160),
@@ -57,5 +58,6 @@ export function buildApp() {
   registerOpportunityFeedbackRoutes(app);
   registerOpportunityLearningRoutes(app);
   registerResearchLoopRoutes(app);
+  registerExternalResearchRoutes(app);
   return app;
 }

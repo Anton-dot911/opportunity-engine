@@ -15,6 +15,39 @@ describe('validateArticleUrl', () => {
     await expect(validateArticleUrl('file:///etc/passwd')).rejects.toThrow(/HTTP/);
     await expect(validateArticleUrl('https://user:pass@example.com')).rejects.toThrow(/credentials/);
   });
+  it('allows approved hosts and their subdomains', async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response('<html/>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    );
+    await expect(fetchArticleHtml('https://news.example.com/story', {
+      fetchImpl,
+      resolveHost: async () => ['93.184.216.34'],
+      allowedHosts: ['example.com'],
+    })).resolves.toMatchObject({ url: 'https://news.example.com/story' });
+  });
+
+  it('rejects a host outside the allowlist before requesting it', async () => {
+    const fetchImpl = vi.fn();
+    await expect(fetchArticleHtml('https://example.net/story', {
+      fetchImpl,
+      resolveHost: async () => ['93.184.216.34'],
+      allowedHosts: ['example.com'],
+    })).rejects.toThrow('RESEARCH_SOURCE_HOST_NOT_ALLOWED');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('revalidates redirect destinations against the allowlist', async () => {
+    const fetchImpl = vi.fn().mockResolvedValueOnce(
+      new Response(null, { status: 302, headers: { location: 'https://outside.example.net/story' } }),
+    );
+    await expect(fetchArticleHtml('https://example.com/start', {
+      fetchImpl,
+      resolveHost: async () => ['93.184.216.34'],
+      allowedHosts: ['example.com'],
+    })).rejects.toThrow('RESEARCH_SOURCE_HOST_NOT_ALLOWED');
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
 });
 
 describe('fetchArticleHtml', () => {

@@ -31,7 +31,7 @@
 - Opportunity Engine v1 is deterministic; the initial mechanism gate is heuristic and intentionally conservative. Economics are unknown/null until supported by evidence.
 - Manual URL/document ingestion and scheduled collection remain future work.
 - Context Package creation/retrieval exists, but current Research Loop consumes the opportunity evidence snapshot and accepted Learning Insights directly; broader package-based context assembly remains a follow-up.
-- Research Loop v1 does not yet fetch new external sources. It analyzes only evidence already stored against the opportunity; AI-generated findings are candidates and unsupported claims remain unverified.
+- External Research Connector v1 accepts operator-supplied URLs only. It does not discover URLs or automatically feed retrieved documents into AI Research Loop v1; operator review is required.
 - AI Runtime v1 currently ships one concrete provider adapter (Anthropic); the provider-neutral contract/factory is in place for additional adapters. Cost is estimated only when explicit token rates are configured.
 
 ### Next milestones
@@ -42,7 +42,8 @@
 | Opportunity Engine | Structured business case and value capture | Opportunity includes target, mechanism, economics, risks, unknowns |
 | Validation | Research tasks and evidence updates | Unknowns marked supported/contradicted/unresolved |
 | Ranking | Explainable deterministic scores | Reproducible score breakdown |
-| External Research Connector | Retrieve new sources under allowlists, provenance and rate limits | Each fetched item is stored with source URL, timestamp, content hash and evidence linkage |
+| External Research Connector v1 | Operator-supplied URL intake with host allowlist, secure retrieval, extraction and opportunity provenance | Retrieved documents are persisted and linked to the selected research record; duplicates are suppressed |
+| Research Loop v2 | Multi-step evidence acquisition using approved connectors | Tasks can request new sources; every claim is traceable; budget/iteration stop conditions are enforced |
 | Research Loop v2 | Multi-step evidence acquisition using approved connectors | Tasks can request new sources; every claim is traceable; budget/iteration stop conditions are enforced |
 | Experiments | Operator-approved tracking | Outcome updates context and opportunity history |
 

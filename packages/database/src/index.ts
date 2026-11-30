@@ -34,3 +34,5 @@ export { OpportunityLearningRepository } from './repositories/opportunity-learni
 
 export { OpportunityResearchLoopRepository } from './repositories/opportunity-research-loop-repository.js';
 export { analyzeLearningInsights, classifyLearningFactor, calculateLearningEvidenceStrength } from './repositories/opportunity-learning-analysis.js';
+
+export { OpportunityResearchSourceRepository } from './repositories/opportunity-research-source-repository.js';
