@@ -40,9 +40,10 @@ describe('OpportunityResearchLoopRepository external evidence context', () => {
       }),
     ]);
     expect(result?.externalSourceCount).toBe(1);
-    expect(db.query.mock.calls[3]?.[0]).toContain("d.processing_status = 'processed'");
-    expect(db.query.mock.calls[3]?.[0]).toContain('LEFT(COALESCE(d.content, \'\'), 6000)');
-    expect(db.query.mock.calls[3]?.[0]).toContain('LIMIT 10');
+    const externalSourceQuery = db.query.mock.calls[3];
+    expect(externalSourceQuery?.[0]).toContain("d.processing_status = 'processed'");
+    expect(externalSourceQuery?.[0]).toContain('LEFT(COALESCE(d.content, \'\'), 6000)');
+    expect(externalSourceQuery?.[0]).toContain('LIMIT 10');
   });
 
   it('returns no evidence context when the opportunity does not exist', async () => {
