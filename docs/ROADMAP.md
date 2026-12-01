@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Context Package Integration in Research Loop
+## Current milestone: Manual URL/document ingestion
 
-The next implementation milestone closes the main integration gap between the existing Context Layer and the operator-triggered Research Loop. It does not introduce autonomous discovery or external actions.
+Route operator-supplied URLs and supported documents through the existing shared ingestion and document-processing pipeline. Preserve provenance and deduplication; do not introduce autonomous discovery or external actions.
 
 ## Completed
 
@@ -14,6 +14,7 @@ The next implementation milestone closes the main integration gap between the ex
 - [x] Hypothesis Engine v1/v2 with recurring signal patterns, organization/category grouping, at least two distinct source documents, and evidence links.
 - [x] Context Layer v1: generic context items with provenance, priority, confidence, lifecycle, validity, tags, retrieval, and operator review API.
 - [x] Context Packages v1: task-specific selection of eligible context items and immutable snapshots with retrieval API.
+- [x] Context Package integration in Research Loop: each bounded operator-triggered run persists a package/snapshot reference and passes only the package content to AI Runtime.
 - [x] Opportunity Engine v1: structured opportunities, conservative economic-mechanism gate, and evidence snapshots.
 - [x] Opportunity Validation and Research records: structured questions/plans, findings, evidence, unknowns, and conclusions.
 - [x] Opportunity Scoring v1: immutable operator-assessed six-dimension snapshots with coverage and unknown handling.
@@ -33,7 +34,7 @@ The next implementation milestone closes the main integration gap between the ex
 - Opportunity generation uses a conservative heuristic economic-mechanism gate; economics remain unknown/null until supported by evidence.
 - Scheduled source collection is not implemented.
 - General manual URL/document ingestion into the shared ingestion pipeline is not complete.
-- Context Package creation/retrieval exists, but Research Loop currently assembles its inputs from opportunity evidence, linked source documents, and accepted Learning Insights rather than using one reproducible package snapshot.
+- Research Loop packages are bounded by item counts and a serialized-size budget; only active, currently valid Context Items and accepted Learning Insights are eligible.
 - External Research Connector accepts operator-supplied URLs only; it does not discover URLs or autonomously search the web.
 - AI Runtime currently ships one concrete provider adapter (Anthropic). Cost is estimated only when explicit token rates are configured.
 - Experiment Tracker records and governs tests; the application does not perform real-world experiments or external actions on the operator's behalf.
