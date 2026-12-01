@@ -99,11 +99,11 @@ export function App() {
       const result = (await response.json()) as { error?: string; reason?: string; duplicate?: boolean; documentId?: string };
       if (!response.ok) throw new Error(result.reason ?? result.error ?? 'Не вдалося додати URL.');
       const processResponse = await fetch('/api/documents/process', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 1, documentId: result.documentId }),
       });
       if (!processResponse.ok) throw new Error('URL зареєстровано, але обробку документів не вдалося запустити.');
       const processed = (await processResponse.json()) as { processed?: number; failed?: number };
-      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }) });
+      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 1, documentId: result.documentId }) });
       const signals = signalResponse.ok ? (await signalResponse.json()) as { signalsCreated?: number } : {};
       setMessage((result.duplicate ? 'URL вже був зареєстрований. ' : 'URL додано. ') + 'ID документа: ' + (result.documentId ?? '—') + '. Оброблено: ' + (processed.processed ?? 0) + ', сигналів-кандидатів: ' + (signals.signalsCreated ?? 0) + '.');
       setManualUrl('');
