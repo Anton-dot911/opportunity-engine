@@ -7,7 +7,7 @@ BEGIN
       AND column_name = 'epistemic_status'
   ) THEN
     ALTER TABLE context_items RENAME TO context_items_legacy;
-    ALTER INDEX IF EXISTS context_items_pkey RENAME TO context_items_legacy_pkey;
+    ALTER TABLE context_items_legacy RENAME CONSTRAINT context_items_pkey TO context_items_legacy_pkey;
     ALTER INDEX IF EXISTS context_items_type_recorded_idx RENAME TO context_items_legacy_type_recorded_idx;
     ALTER INDEX IF EXISTS context_items_payload_idx RENAME TO context_items_legacy_payload_idx;
   END IF;
