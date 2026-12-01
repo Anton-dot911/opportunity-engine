@@ -102,7 +102,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 ## 12. Current status after PR #34
 
 - Foundation: complete.
-- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection remains outstanding.
+- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, manual URL/document intake, and scheduled collection with bounded retries are implemented.
 - Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states are implemented. Global entity resolution is not implemented.
 - Hypothesis Engine v1/v2: recurring signal patterns are grouped by organization and category, with a minimum of two distinct source documents and linked evidence. These are research leads, not proof of causation, demand, or opportunity viability.
 - Context Layer: generic Context Items with provenance, priority/confidence, lifecycle/validity, Context Packages, retrieval, and immutable Snapshots are implemented.
