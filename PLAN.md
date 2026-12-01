@@ -89,7 +89,7 @@ Draft → explicit operator approval → start → immutable result. Completion 
 
 The implemented path supports source registration and RSS/Atom ingestion → provenance-linked documents → evidence-linked signals and hypotheses → conservative opportunity creation → validation/research → deterministic scoring/ranking → operator-approved experiment → immutable actual result → append-only feedback → reviewed Learning Insights.
 
-This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. General manual URL/document ingestion and scheduled source collection remain incomplete.
+This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. Scheduled source collection remains incomplete.
 
 ## 10. Engineering rules
 
@@ -102,7 +102,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 ## 12. Current status after PR #34
 
 - Foundation: complete.
-- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection and general manual URL/document ingestion remain outstanding.
+- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection remains outstanding.
 - Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states are implemented. Global entity resolution is not implemented.
 - Hypothesis Engine v1/v2: recurring signal patterns are grouped by organization and category, with a minimum of two distinct source documents and linked evidence. These are research leads, not proof of causation, demand, or opportunity viability.
 - Context Layer: generic Context Items with provenance, priority/confidence, lifecycle/validity, Context Packages, retrieval, and immutable Snapshots are implemented.
@@ -116,8 +116,6 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
 - Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
 - Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance. Processed documents can be linked to opportunity research and included in subsequent Research Loop Context Packages.
-- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
-- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 
 ## 13. Next implementation step
 
