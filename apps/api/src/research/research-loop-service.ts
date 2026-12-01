@@ -99,7 +99,10 @@ export class ResearchLoopService {
         timeoutMs: env.AI_TIMEOUT_MS,
         maxRetries: env.AI_MAX_RETRIES,
       });
-      const allowedEvidence = new Set(loaded.evidenceRecords.map((item) => item.id));
+      const includedEvidenceIds = (contextPackage.selection as {
+        included?: { evidenceRecordIds?: string[] };
+      }).included?.evidenceRecordIds ?? [];
+      const allowedEvidence = new Set(includedEvidenceIds);
       for (const finding of result.output.findings) {
         if (finding.evidenceIds.some((id) => !allowedEvidence.has(id))) {
           throw Object.assign(new Error('AI_REFERENCED_UNKNOWN_EVIDENCE'), { code: 'AI_REFERENCED_UNKNOWN_EVIDENCE' });
