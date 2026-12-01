@@ -44,7 +44,11 @@ export class OpportunityExperimentRepository {
 
   async list(opportunityId: string) {
     return (await pool.query(
-      'SELECT * FROM opportunity_experiments WHERE opportunity_id = $1 ORDER BY created_at DESC, id DESC',
+      `SELECT e.*, r.outcome AS result_outcome, r.findings AS result_findings
+       FROM opportunity_experiments e
+       LEFT JOIN opportunity_experiment_results r ON r.experiment_id = e.id
+       WHERE e.opportunity_id = $1
+       ORDER BY e.created_at DESC, e.id DESC`,
       [opportunityId],
     )).rows;
   }
