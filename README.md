@@ -25,7 +25,8 @@ pnpm dev
 
 ## Implemented capabilities
 
-- **Discovery and ingestion:** source registry; operator-triggered RSS/Atom collection; manual URL intake through secure article processing; TXT/Markdown uploads; provenance and URL/content-hash deduplication.
+- **Discovery and ingestion:** source registry; operator-triggered and scheduled RSS/Atom collection; manual URL intake through secure article processing; TXT/Markdown uploads; provenance and URL/content-hash deduplication.
+- **Scheduled collection:** opt-in RSS/Atom intervals, bounded batches, database-safe claims, observable run history, and capped exponential retry backoff.
 - **Document processing:** bounded HTTP(S) fetching, redirect and response limits, SSRF protections, Readability extraction, normalized text, metadata, and provenance.
 - **Signal and entity layer:** deterministic heuristic candidate signals; organization mentions and evidence-linked relationships with review states.
 - **Hypothesis engine:** recurring signal patterns grouped by organization/category, minimum two distinct source documents, and evidence links. Hypotheses are research leads, not proof of demand or causation.
@@ -42,7 +43,7 @@ pnpm dev
 
 - Signal/entity extraction is heuristic; global entity resolution is not implemented.
 - Hypotheses do not establish causation, customer demand, or opportunity viability.
-- Scheduled source collection is not implemented.
+
 - External Research Connector accepts operator-supplied URLs only; there is no autonomous URL discovery or web search.
 - Anthropic is the only concrete AI provider adapter currently implemented.
 - Experiment execution remains an operator responsibility.
@@ -50,7 +51,8 @@ pnpm dev
 ## API overview
 
 - `GET /api/health` — API process health.
-- `GET /api/sources`, `POST /api/sources` — list and register sources.
+- `GET /api/sources`, `POST /api/sources` — list and register sources. Optional `pollingIntervalSeconds` enables RSS/Atom scheduling.
+- `GET /api/sources/:id/runs?limit=20` — inspect recent ingestion runs and whether each was manual or scheduled.
 - `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.
 - `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.
 - `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).

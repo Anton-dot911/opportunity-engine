@@ -10,6 +10,8 @@ type Source = {
   locator: string;
   enabled: boolean;
   createdAt: string;
+  pollingIntervalSeconds: number | null;
+  nextPollAt: string | null;
 };
 
 const sourceTypes: { value: SourceType; label: string }[] = [
@@ -19,6 +21,8 @@ const sourceTypes: { value: SourceType; label: string }[] = [
   { value: 'api', label: 'API endpoint' },
 ];
 
+const scheduleOptions = [{ value: '', label: 'Лише вручну' }, { value: '900', label: 'Кожні 15 хвилин' }, { value: '3600', label: 'Щогодини' }, { value: '21600', label: 'Кожні 6 годин' }, { value: '86400', label: 'Щодня' }];
+
 export function App() {
   const [health, setHealth] = useState<Health | null>(null);
   const [apiError, setApiError] = useState(false);
@@ -26,6 +30,8 @@ export function App() {
   const [name, setName] = useState('');
   const [type, setType] = useState<SourceType>('rss');
   const [locator, setLocator] = useState('');
+  const [pollingIntervalSeconds, setPollingIntervalSeconds] = useState('');
+  const [runsBySource, setRunsBySource] = useState<Record<string, Array<{ id: string; status: string; itemsSeen: number; itemsCreated: number; errorSummary: string | null; metadata: Record<string, unknown> }>>>({});
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [ingestingId, setIngestingId] = useState<string | null>(null);
@@ -63,7 +69,7 @@ export function App() {
       const response = await fetch('/api/sources', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, locator }),
+        body: JSON.stringify({ name, type, locator, pollingIntervalSeconds: pollingIntervalSeconds ? Number(pollingIntervalSeconds) : null }),
       });
       const result = (await response.json()) as { error?: string };
       if (!response.ok) {
@@ -77,6 +83,7 @@ export function App() {
       }
       setName('');
       setLocator('');
+      setPollingIntervalSeconds('');
       setMessage('Джерело успішно зареєстровано.');
       await loadSources();
     } catch (error) {
@@ -86,6 +93,11 @@ export function App() {
     }
   }
 
+
+  async function loadRuns(sourceId: string) {
+    try { const response = await fetch('/api/sources/' + sourceId + '/runs?limit=5'); if (!response.ok) throw new Error('Не вдалося завантажити історію збору.'); const runs = await response.json() as Array<{ id: string; status: string; itemsSeen: number; itemsCreated: number; errorSummary: string | null; metadata: Record<string, unknown> }>; setRunsBySource((current) => ({ ...current, [sourceId]: runs })); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Помилка історії збору.'); }
+  }
 
   async function handleManualUrl(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -163,6 +175,7 @@ export function App() {
         throw new Error(result.reason ?? result.error ?? 'Не вдалося отримати RSS/Atom стрічку.');
       }
       setMessage('Збір завершено: отримано ' + (result.itemsSeen ?? 0) + ', нових документів ' + (result.itemsCreated ?? 0) + '.');
+      await loadRuns(source.id);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Помилка збору джерела.');
     } finally {
@@ -214,6 +227,7 @@ export function App() {
           <label>Назва джерела<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Наприклад, галузеві новини" required maxLength={160} /></label>
           <label>Тип<select value={type} onChange={(event) => setType(event.target.value as SourceType)}>{sourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <label className="locator-field">URL / ідентифікатор<input value={locator} onChange={(event) => setLocator(event.target.value)} placeholder="https://example.com/feed.xml" required maxLength={2048} /></label>
+          <label>Автоматичний збір<select value={pollingIntervalSeconds} onChange={(event) => setPollingIntervalSeconds(event.target.value)} disabled={!['rss', 'atom'].includes(type)}>{scheduleOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <button type="submit" disabled={saving || !health}>{saving ? 'Збереження…' : 'Додати джерело'}</button>
         </form>
         <div className="manual-ingestion">
@@ -240,9 +254,11 @@ export function App() {
           ) : sources.map((source) => (
             <article className="source-row" key={source.id}>
               <div className="source-icon">{source.type.toUpperCase().slice(0, 3)}</div>
-              <div className="source-details"><strong>{source.name}</strong><span>{source.locator}</span></div>
+              <div className="source-details"><strong>{source.name}</strong><span>{source.locator}</span><small>{source.pollingIntervalSeconds ? 'Автозбір: ' + (source.pollingIntervalSeconds >= 3600 ? source.pollingIntervalSeconds / 3600 + ' год.' : source.pollingIntervalSeconds / 60 + ' хв.') : 'Лише ручний збір'}</small></div>
               <span className={source.enabled ? 'source-state enabled' : 'source-state'}>{source.enabled ? 'Увімкнено' : 'Вимкнено'}</span>
               {(source.type === 'rss' || source.type === 'atom') && <button type="button" onClick={() => void handleIngest(source)} disabled={!health || !source.enabled || ingestingId !== null}>{ingestingId === source.id ? 'Збір…' : 'Зібрати'}</button>}
+              {(source.type === 'rss' || source.type === 'atom') && <button type="button" onClick={() => void loadRuns(source.id)}>Історія</button>}
+              {runsBySource[source.id] && <div className="source-runs"><strong>Останні запуски</strong>{runsBySource[source.id].length === 0 ? <span>Запусків ще немає.</span> : runsBySource[source.id].map((run) => <span key={run.id}>{run.status} · {run.metadata.trigger === 'scheduled' ? 'автоматично' : 'вручну'} · {run.itemsSeen} записів / {run.itemsCreated} нових{run.errorSummary ? ' · ' + run.errorSummary : ''}</span>)}</div>}
             </article>
           ))}
         </div>

@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Scheduled source collection
+## Current milestone: Learning evaluation from verified experiment outcomes
 
-Add bounded scheduling for enabled registered sources using the existing ingestion service, with run tracking and safe retry behavior.
+Improve evidence quality and reporting for recurring factors without automatic policy changes.
 
 ## Completed
 
@@ -33,7 +33,7 @@ Add bounded scheduling for enabled registered sources using the existing ingesti
 - Entity mentions are not globally resolved or guaranteed to identify the same real-world organization.
 - Entity-aware hypotheses do not establish causation, customer demand, or a validated business opportunity.
 - Opportunity generation uses a conservative heuristic economic-mechanism gate; economics remain unknown/null until supported by evidence.
-- Scheduled source collection is not implemented.
+
 - Research Loop packages are bounded by item counts and a serialized-size budget; only active, currently valid Context Items and accepted Learning Insights are eligible.
 - External Research Connector accepts operator-supplied URLs only; it does not discover URLs or autonomously search the web.
 - AI Runtime currently ships one concrete provider adapter (Anthropic). Cost is estimated only when explicit token rates are configured.
@@ -43,7 +43,7 @@ Add bounded scheduling for enabled registered sources using the existing ingesti
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Scheduled source collection | Add bounded scheduling for enabled registered sources with run tracking and safe retry behavior | Due sources are collected predictably; failures are observable; duplicate ingestion remains idempotent |
+| Learning evaluation from verified experiment outcomes | Report outcome basis, sample size, uncertainty, and review history for recurring Learning Insights | Evaluation metadata is derived from verified immutable experiment results; operator review remains mandatory |
 | Learning evaluation from verified experiment outcomes | Improve evidence quality and reporting for recurring factors without automatic policy changes | Insights expose sample size, outcome basis, uncertainty, and review history; operator retains acceptance authority |
 | Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |
 

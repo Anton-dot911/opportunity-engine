@@ -1,6 +1,8 @@
 export { pool } from './pool.js';
 export { SourceRepository } from './repositories/source-repository.js';
+export type { DueSource } from './repositories/source-repository.js';
 export { IngestionRepository } from './repositories/ingestion-repository.js';
+export type { IngestionRunRecord } from './repositories/ingestion-repository.js';
 export { ManualIngestionRepository } from './repositories/manual-ingestion-repository.js';
 export { DocumentProcessingRepository } from './repositories/document-processing-repository.js';
 export { SignalRepository } from './repositories/signal-repository.js';
