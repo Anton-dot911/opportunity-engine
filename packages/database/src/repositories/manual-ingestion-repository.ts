@@ -9,6 +9,66 @@ export type ManualIngestionResult = {
 };
 
 export class ManualIngestionRepository {
+  async linkToOpportunity(input: { opportunityId: string; documentId: string }) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const documentResult = await client.query(
+        `SELECT d.id, d.canonical_url, d.title, d.content_hash, d.metadata,
+                d.processing_status, s.locator, s.type AS source_type
+         FROM documents d LEFT JOIN sources s ON s.id = d.source_id
+         WHERE d.id = $1 FOR UPDATE OF d`,
+        [input.documentId],
+      );
+      const document = documentResult.rows[0];
+      if (!document) throw Object.assign(new Error('DOCUMENT_NOT_FOUND'), { code: 'DOCUMENT_NOT_FOUND' });
+      if (document.processing_status !== 'processed' || !document.content_hash) {
+        throw Object.assign(new Error('DOCUMENT_NOT_PROCESSED'), { code: 'DOCUMENT_NOT_PROCESSED' });
+      }
+
+      const researchInsert = await client.query(
+        `INSERT INTO opportunity_research (opportunity_id, questions)
+         SELECT id, '[]'::jsonb FROM opportunities WHERE id = $1
+         ON CONFLICT (opportunity_id) DO NOTHING
+         RETURNING id`,
+        [input.opportunityId],
+      );
+      const researchResult = researchInsert.rows[0]
+        ? researchInsert
+        : await client.query('SELECT id FROM opportunity_research WHERE opportunity_id = $1', [input.opportunityId]);
+      const researchId = researchResult.rows[0]?.id as string | undefined;
+      if (!researchId) throw Object.assign(new Error('OPPORTUNITY_NOT_FOUND'), { code: 'OPPORTUNITY_NOT_FOUND' });
+
+      const existing = await client.query(
+        `SELECT id, document_id FROM opportunity_research_sources
+         WHERE opportunity_id = $1 AND (document_id = $2 OR content_hash = $3) LIMIT 1`,
+        [input.opportunityId, input.documentId, document.content_hash],
+      );
+      if (existing.rows[0]) {
+        await client.query('COMMIT');
+        return { duplicate: true, sourceId: existing.rows[0].id, documentId: existing.rows[0].document_id, researchId };
+      }
+
+      const fallbackLocator = document.locator ?? `document://sha256/${document.content_hash}`;
+      const sourceUrl = document.canonical_url ?? fallbackLocator;
+      const linked = await client.query(
+        `INSERT INTO opportunity_research_sources
+         (opportunity_id, research_id, document_id, source_url, canonical_url, title, content_hash, metadata)
+         VALUES ($1,$2,$3,$4,$4,$5,$6,$7::jsonb)
+         RETURNING id`,
+        [input.opportunityId, researchId, input.documentId, sourceUrl, document.title, document.content_hash,
+          JSON.stringify({ linkType: 'operator_linked_document', sourceType: document.source_type, provenance: document.metadata })],
+      );
+      await client.query('COMMIT');
+      return { duplicate: false, sourceId: linked.rows[0].id, documentId: input.documentId, researchId };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
   async addUrl(input: { name: string; url: string }): Promise<ManualIngestionResult> {
     const client = await pool.connect();
     try {

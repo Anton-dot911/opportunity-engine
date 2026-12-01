@@ -2,6 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ManualIngestionService } from './manual-ingestion-service.js';
 
+const linkParamsSchema = z.object({ id: z.string().uuid() });
+const linkSchema = z.object({ documentId: z.string().uuid() });
 const urlSchema = z.object({
   name: z.string().trim().min(1).max(160),
   url: z.string().url().max(2048),
@@ -17,6 +19,21 @@ export function registerManualIngestionRoutes(
   app: FastifyInstance,
   service = new ManualIngestionService(),
 ): void {
+  app.post('/api/opportunities/:id/research/documents', async (request, reply) => {
+    const params = linkParamsSchema.safeParse(request.params);
+    const body = linkSchema.safeParse(request.body);
+    if (!params.success || !body.success) return reply.code(400).send({ error: 'VALIDATION_ERROR' });
+    try {
+      return reply.code(201).send(await service.linkToOpportunity({ opportunityId: params.data.id, documentId: body.data.documentId }));
+    } catch (error) {
+      const code = error instanceof Error && 'code' in error ? String(error.code) : '';
+      if (code === 'OPPORTUNITY_NOT_FOUND' || code === 'DOCUMENT_NOT_FOUND') return reply.code(404).send({ error: code });
+      if (code === 'DOCUMENT_NOT_PROCESSED') return reply.code(409).send({ error: code });
+      app.log.error(error);
+      return reply.code(503).send({ error: 'MANUAL_INGESTION_UNAVAILABLE' });
+    }
+  });
+
   app.post('/api/ingestion/url', async (request, reply) => {
     const parsed = urlSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send({ error: 'VALIDATION_ERROR', details: parsed.error.issues });

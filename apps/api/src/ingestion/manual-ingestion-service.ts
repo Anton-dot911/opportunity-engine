@@ -7,6 +7,10 @@ const ALLOWED_MIME_TYPES = new Set(['text/plain', 'text/markdown', 'text/x-markd
 export class ManualIngestionService {
   constructor(private readonly repository = new ManualIngestionRepository()) {}
 
+  async linkToOpportunity(input: { opportunityId: string; documentId: string }) {
+    return this.repository.linkToOpportunity(input);
+  }
+
   async addUrl(input: { name: string; url: string }) {
     const url = await validateArticleUrl(input.url);
     return this.repository.addUrl({ name: input.name.trim(), url: url.toString() });
