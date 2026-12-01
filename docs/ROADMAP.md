@@ -1,55 +1,60 @@
 # Implementation Roadmap
 
-## Current milestone: Experiment Tracker v1
+## Current milestone: Context Package Integration in Research Loop
 
-### Completed
-- [x] Foundation: workspace, PWA, API, PostgreSQL, migrations, CI.
-- [x] Source registry and RSS/Atom parsing/ingestion with run tracking.
-- [x] Document processing: secure fetch, extraction, normalized content, retryable lifecycle.
-- [x] SSRF hardening with DNS validation/pinning and redirect revalidation.
-- [x] Deterministic Signal Engine v1; signals retain source document and evidence excerpt.
-- [x] Entity & Relationship Layer v1; organization mentions and explicit relationships retain evidence and pending-review status.
-- [x] Hypothesis Engine v1: recurring signal-category clusters, minimum two distinct documents, draft hypotheses with assumptions, mechanism, falsification criteria, confidence ceiling, and evidence links.
+The next implementation milestone closes the main integration gap between the existing Context Layer and the operator-triggered Research Loop. It does not introduce autonomous discovery or external actions.
+
+## Completed
+
+- [x] Foundation: pnpm workspace, React/Vite operator UI, Fastify API, PostgreSQL, migrations, Docker Compose, and existing quality workflow.
+- [x] Source Registry and operator-triggered RSS/Atom ingestion with run tracking, normalization, and deduplication.
+- [x] Secure article fetching and Readability extraction with HTTP(S) validation, bounded redirects, timeout, response-type checks, streamed byte limits, and SSRF protections.
+- [x] Deterministic Signal Engine v1 with source-document and evidence-excerpt linkage.
+- [x] Entity & Relationship Layer v1 with heuristic organization mentions and evidence-backed relationships/review states.
+- [x] Hypothesis Engine v1/v2 with recurring signal patterns, organization/category grouping, at least two distinct source documents, and evidence links.
 - [x] Context Layer v1: generic context items with provenance, priority, confidence, lifecycle, validity, tags, retrieval, and operator review API.
-- [x] Context Packages v1: dynamic, task-specific selection of active context items with immutable snapshots and retrieval API.
-- [x] Hypothesis Engine v2: group signals by organization and category; require two distinct documents; persist hypothesis-to-entity links and linked signal evidence.
-- [x] Opportunity Engine v1: structured opportunity records with explicit economic-mechanism gate and evidence snapshots.
-- [x] Opportunity Validation v1: bounded validation plans, outcomes, findings, evidence, budget and timebox.
-- [x] Opportunity Research v1: one research record per opportunity with questions, findings, evidence, unknowns and conclusion.
-- [x] Opportunity Scoring v1: immutable operator-assessed score snapshots with six weighted dimensions and coverage handling.
-- [x] Opportunity Ranking v1: deterministic read-time ranking using latest eligible scores; no lifecycle changes.
-- [x] Opportunity Feedback v1: append-only realized outcomes, metrics and operator-entered factors.
-- [x] Opportunity Learning v1: recurring factors across distinct opportunities, explicit human review and append-only review history.
-- [x] AI Runtime v1: provider-neutral structured generation interface, Anthropic adapter, versioned prompts, timeout/retry, execution logs, token tracking and optional cost estimate.
-- [x] Research Loop v1 first controlled cycle: operator-triggered one-iteration research over stored evidence and accepted Learning Insights; validates evidence references and records an advisory next action.
-- [x] Research Loop v2 evidence analysis: include provenance-linked external source excerpts in bounded AI context, validate source citations, and keep every generated finding unverified pending operator review.
-- [x] Experiment Tracker v1: operator-approved experiment lifecycle, immutable result record, and automatic append-only feedback linkage.
-- [x] Operator Experiment Workflow v1: opportunity-scoped experiment workspace, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
+- [x] Context Packages v1: task-specific selection of eligible context items and immutable snapshots with retrieval API.
+- [x] Opportunity Engine v1: structured opportunities, conservative economic-mechanism gate, and evidence snapshots.
+- [x] Opportunity Validation and Research records: structured questions/plans, findings, evidence, unknowns, and conclusions.
+- [x] Opportunity Scoring v1: immutable operator-assessed six-dimension snapshots with coverage and unknown handling.
+- [x] Opportunity Ranking v1: deterministic advisory ordering using eligible score snapshots; no lifecycle changes.
+- [x] Opportunity Feedback v1: append-only realized outcomes, metrics, and operator-entered lessons.
+- [x] Opportunity Learning v1: recurring factors across distinct opportunities, explicit human review, and append-only review history.
+- [x] AI Runtime v1: provider-neutral structured generation contract, Anthropic adapter, versioned prompts, bounded timeout/retry, execution logs, token usage, and optional cost estimate.
+- [x] Research Loop v1/v2: one bounded operator-triggered cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights; findings remain unverified pending operator review.
+- [x] Experiment Tracker v1: draft → explicit operator approval → start → immutable result; completion atomically appends linked Opportunity Feedback.
+- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
 
-### Current implementation limitations
+## Current implementation limitations
+
 - Signal and entity extraction are deterministic heuristics; false positives are expected and require review.
-- Entity extraction remains heuristic; entity mentions are not yet globally resolved or guaranteed to identify the same real-world organization.
-- Entity-aware hypotheses associate recurring signals with an organization, but do not establish causation, customer demand, or a validated business opportunity.
-- Hypotheses are generic candidate patterns, not validated business cases.
-- Opportunity Engine v1 is deterministic; the initial mechanism gate is heuristic and intentionally conservative. Economics are unknown/null until supported by evidence.
-- Manual URL/document ingestion and scheduled collection remain future work.
-- Context Package creation/retrieval exists, but current Research Loop consumes the opportunity evidence snapshot and accepted Learning Insights directly; broader package-based context assembly remains a follow-up.
-- External Research Connector v1 accepts operator-supplied URLs only. Research Loop v2 analyzes linked documents on the next operator-triggered cycle; it does not discover URLs or fetch sources autonomously.
-- AI Runtime v1 currently ships one concrete provider adapter (Anthropic); the provider-neutral contract/factory is in place for additional adapters. Cost is estimated only when explicit token rates are configured.
+- Entity mentions are not globally resolved or guaranteed to identify the same real-world organization.
+- Entity-aware hypotheses do not establish causation, customer demand, or a validated business opportunity.
+- Opportunity generation uses a conservative heuristic economic-mechanism gate; economics remain unknown/null until supported by evidence.
+- Scheduled source collection is not implemented.
+- General manual URL/document ingestion into the shared ingestion pipeline is not complete.
+- Context Package creation/retrieval exists, but Research Loop currently assembles its inputs from opportunity evidence, linked source documents, and accepted Learning Insights rather than using one reproducible package snapshot.
+- External Research Connector accepts operator-supplied URLs only; it does not discover URLs or autonomously search the web.
+- AI Runtime currently ships one concrete provider adapter (Anthropic). Cost is estimated only when explicit token rates are configured.
+- Experiment Tracker records and governs tests; the application does not perform real-world experiments or external actions on the operator's behalf.
 
-### Next milestones
-| Operator Experiment Workflow v1 | Opportunity-scoped UI for controlled templates, explicit approval/start, and immutable result entry | Operator can manage the lifecycle without API calls; no autonomous external action is triggered |
+## Next milestones
+
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Hypothesis Engine v2 completion | Contradiction handling, richer evidence roles, and context-package consumption | Hypotheses expose supporting/contradicting evidence and reproducible context snapshot |
-| Opportunity Engine v1 | Structured opportunity records with conservative economic-mechanism gate | API creates records only for hypotheses with an explicit mechanism; otherwise leaves them research-only |
-| Opportunity Engine | Structured business case and value capture | Opportunity includes target, mechanism, economics, risks, unknowns |
-| Validation | Research tasks and evidence updates | Unknowns marked supported/contradicted/unresolved |
-| Ranking | Explainable deterministic scores | Reproducible score breakdown |
-| External Research Connector v1 | Operator-supplied URL intake with host allowlist, secure retrieval, extraction and opportunity provenance | Retrieved documents are persisted and linked to the selected research record; duplicates are suppressed |
-| Research Loop v2 | Analyze operator-retrieved source documents with provenance and review gates | Each finding cites supplied source IDs; no finding is auto-verified; context size and iteration limits are enforced |
-| Experiment Tracker v1 | Draft → explicit approval → start → immutable result; result creates linked feedback for Learning | Only approved experiments can start; completed results appear in Feedback and are eligible for reviewed Learning Insights |
+| Context Package Integration in Research Loop | Assemble bounded research context through the existing Context Package mechanism and associate each run with an immutable snapshot | Research runs are reproducible; package/snapshot identity and provenance are traceable; tests cover eligibility, bounds, and failure paths |
+| Manual URL/document ingestion | Route operator-supplied URLs and supported documents through the shared ingestion/document pipeline | Persisted normalized documents retain provenance, deduplicate correctly, and can be linked to downstream signals/research |
+| Scheduled source collection | Add bounded scheduling for enabled registered sources with run tracking and safe retry behavior | Due sources are collected predictably; failures are observable; duplicate ingestion remains idempotent |
+| Learning evaluation from verified experiment outcomes | Improve evidence quality and reporting for recurring factors without automatic policy changes | Insights expose sample size, outcome basis, uncertainty, and review history; operator retains acceptance authority |
+| Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |
 
-## Delivery policy
+## Delivery and autonomy policy
 
-Work one milestone at a time. Keep changes small and reviewable. Do not mark tasks complete without verification evidence. Update PLAN.md and this roadmap as milestones are completed. Defer optimization until profiling or a concrete requirement justifies it.
+- Work one small, coherent milestone at a time.
+- Inspect the current default branch, implementation, tests, and documentation before changes.
+- Use a dedicated branch and focused pull request.
+- Run existing quality checks and update documentation.
+- Do not create new CI workflows unless explicitly requested.
+- Do not merge pull requests without explicit operator confirmation.
+- Do not permit AI to spend money, purchase, contact customers, publish, execute external experiments, change Opportunity statuses/scores/ranking weights/generation rules, or automatically accept Learning Insights.
+- Do not mark a milestone complete without implementation and verification evidence.
