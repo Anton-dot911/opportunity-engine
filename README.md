@@ -35,7 +35,7 @@ pnpm dev
 - **Scoring and ranking:** immutable operator-assessed six-dimension score snapshots, explicit unknown handling, and deterministic advisory ranking. Ranking does not change lifecycle status.
 - **Feedback and Learning:** append-only realized outcomes and metrics; recurring Learning Insight candidates; mandatory human review and append-only review history.
 - **AI Runtime:** provider-neutral contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and optional cost estimation.
-- **Research Loop v1/v2:** one bounded operator-triggered cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs are operator-supplied; findings remain unverified until reviewed.
+- **Research Loop v1/v2:** one bounded operator-triggered cycle using an immutable Context Package snapshot assembled from opportunity evidence, processed operator-supplied documents, accepted Learning Insights, and eligible active Context Items. Each run records its package ID and selection provenance; package size and item counts are bounded. Findings remain unverified until reviewed.
 - **Experiment Tracker and operator workflow:** draft → explicit operator approval → start → immutable result; result completion atomically appends linked feedback. The UI provides editable buyer-demand, willingness-to-pay, and operational-feasibility templates. The application does not perform external experiments.
 
 ## Current limitations
@@ -44,7 +44,6 @@ pnpm dev
 - Hypotheses do not establish causation, customer demand, or opportunity viability.
 - Scheduled source collection is not implemented.
 - General manual URL/document ingestion into the shared ingestion pipeline is not complete.
-- Research Loop does not yet use a unified Context Package assembly and immutable package snapshot for each run.
 - External Research Connector accepts operator-supplied URLs only; there is no autonomous URL discovery or web search.
 - Anthropic is the only concrete AI provider adapter currently implemented.
 - Experiment execution remains an operator responsibility.
