@@ -40,6 +40,7 @@ pnpm dev
 - `POST/GET /api/opportunities/:id/experiments` — create draft experiments and list opportunity experiments.
 - `POST /api/experiments/:id/approve` and `POST /api/experiments/:id/start` — explicit approval and start transitions.
 - `POST /api/experiments/:id/results` — record a completed experiment result; atomically creates linked feedback for Learning.
+- The operator interface includes three editable experiment templates (buyer demand, willingness to pay, operational feasibility), explicit approval/start actions, and immutable result capture. Templates are prompts for test design, not autonomous actions.
 - `POST /api/learning/insights/generate`, `GET /api/learning/insights`, `PATCH /api/learning/insights/:id/review`, `GET /api/learning/insights/:id/reviews` — generate and review recurring learning candidates.
 - `POST /api/opportunities/:id/research/run` — run one bounded AI research cycle (requires configured AI provider).
 - `POST /api/opportunities/:id/research/sources` — fetch up to five operator-supplied article URLs under `RESEARCH_ALLOWED_HOSTS` and store provenance-linked documents.

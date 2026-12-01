@@ -60,3 +60,42 @@ footer { padding: 30px 0; color: #617089; font-size: 11px; }
   .locator-field { grid-column: auto; }
   .source-form button { width: 100%; }
 }
+
+.experiment-intro { max-width: 760px; line-height: 1.6; }
+.experiment-context, .experiment-form, .result-form { display: grid; gap: 14px; }
+.experiment-context { grid-template-columns: 1fr 1fr; margin: 22px 0; }
+.experiment-form { padding: 20px; border: 1px solid #2a384e; border-radius: 9px; background: #101b2b; }
+.experiment-form label, .experiment-context label, .result-form label { display: grid; gap: 7px; color: #aebbd0; font-size: 11px; font-weight: 700; }
+.experiment-form input, .experiment-form select, .experiment-form textarea, .experiment-context input, .experiment-context select, .result-form select, .result-form textarea {
+  width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #35445b; border-radius: 7px; outline: none; background: #101b2b; color: #e8edf5; font-size: 12px; resize: vertical;
+}
+.experiment-form input:focus, .experiment-form select:focus, .experiment-form textarea:focus, .experiment-context input:focus, .experiment-context select:focus, .result-form select:focus, .result-form textarea:focus { border-color: #8ee3bd; }
+.experiment-form button, .experiment-card button, .result-form button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 7px; background: #8ee3bd; color: #10251e; font-size: 12px; font-weight: 800; cursor: pointer; }
+.experiment-form button:disabled, .experiment-card button:disabled, .result-form button:disabled { opacity: .45; cursor: not-allowed; }
+.compact-heading { margin: 0 0 4px; }
+.compact-heading h3 { margin: 6px 0 0; font-size: 16px; }
+.experiment-list { display: grid; gap: 12px; margin-top: 18px; }
+.experiment-card { padding: 18px; border: 1px solid #2a384e; border-radius: 9px; background: #101b2b; }
+.experiment-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.experiment-card-heading strong { font-size: 14px; }
+.experiment-card-heading .muted { margin-top: 7px; line-height: 1.5; }
+.experiment-status { flex: 0 0 auto; padding: 6px 9px; border-radius: 20px; background: #29384d; color: #c0ccdc; font-size: 10px; text-transform: uppercase; }
+.experiment-status.draft { color: #f1d18a; }
+.experiment-status.approved { color: #8ee3bd; }
+.experiment-status.in_progress { color: #8dc8ff; }
+.experiment-status.completed { color: #8ee3bd; background: #1d3b35; }
+.experiment-copy, .experiment-criteria { color: #9eabc0; font-size: 12px; line-height: 1.6; }
+.experiment-criteria strong { color: #dbe4f0; }
+.experiment-card > button { margin-top: 8px; }
+.result-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid #29384d; }
+.result-summary { margin-top: 14px; padding: 13px; border-radius: 7px; background: #1d3b35; color: #bcebd8; font-size: 12px; line-height: 1.5; }
+.result-summary p { margin: 7px 0; color: #e1eee9; }
+.result-summary span { color: #8fb7a8; font-size: 10px; }
+.operator-note { margin-top: 12px; }
+.feedback.error { color: #ff9c9c; }
+@media (max-width: 700px) {
+  .experiment-context { grid-template-columns: 1fr; }
+  .experiment-form { padding: 15px; }
+  .experiment-card { padding: 15px; }
+  .experiment-card-heading { flex-direction: column; }
+}

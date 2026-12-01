@@ -125,6 +125,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - AI Runtime v1 is implemented with a provider-neutral adapter contract and initial Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token usage, and optional cost estimation.
 - Research Loop v1/v2 is implemented as one operator-triggered bounded cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights. Findings remain unverified pending operator review.
 - Experiment Tracker v1 is implemented: experiments are drafts until explicit operator approval, must be started after approval, and complete with one immutable result. Completion atomically appends linked Opportunity Feedback for the existing Learning pipeline. No experiment executes external actions or changes Opportunity status, scores, or ranking.
+- Operator Experiment Workflow v1 is implemented in the web interface: opportunity selection, editable controlled templates, explicit approval/start transitions, result capture, and read-only display of completed outcomes. No external experiment action is performed by the application.
 
 ## 13. Next implementation step
 

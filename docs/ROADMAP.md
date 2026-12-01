@@ -24,6 +24,7 @@
 - [x] Research Loop v1 first controlled cycle: operator-triggered one-iteration research over stored evidence and accepted Learning Insights; validates evidence references and records an advisory next action.
 - [x] Research Loop v2 evidence analysis: include provenance-linked external source excerpts in bounded AI context, validate source citations, and keep every generated finding unverified pending operator review.
 - [x] Experiment Tracker v1: operator-approved experiment lifecycle, immutable result record, and automatic append-only feedback linkage.
+- [x] Operator Experiment Workflow v1: opportunity-scoped experiment workspace, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
 
 ### Current implementation limitations
 - Signal and entity extraction are deterministic heuristics; false positives are expected and require review.
@@ -37,6 +38,7 @@
 - AI Runtime v1 currently ships one concrete provider adapter (Anthropic); the provider-neutral contract/factory is in place for additional adapters. Cost is estimated only when explicit token rates are configured.
 
 ### Next milestones
+| Operator Experiment Workflow v1 | Opportunity-scoped UI for controlled templates, explicit approval/start, and immutable result entry | Operator can manage the lifecycle without API calls; no autonomous external action is triggered |
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
 | Hypothesis Engine v2 completion | Contradiction handling, richer evidence roles, and context-package consumption | Hypotheses expose supporting/contradicting evidence and reproducible context snapshot |
