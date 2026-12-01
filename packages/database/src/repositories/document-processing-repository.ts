@@ -9,12 +9,13 @@ export type PendingDocument = {
 };
 
 export class DocumentProcessingRepository {
-  async claimPending(limit = 10): Promise<PendingDocument[]> {
+  async claimPending(limit = 10, documentId?: string): Promise<PendingDocument[]> {
     const result = await pool.query(
       `WITH claimed AS (
          SELECT id FROM documents
          WHERE processing_status IN ('pending', 'failed')
            AND canonical_url IS NOT NULL
+           AND ($2::uuid IS NULL OR id = $2)
          ORDER BY collected_at ASC
          LIMIT $1
          FOR UPDATE SKIP LOCKED
@@ -27,7 +28,7 @@ export class DocumentProcessingRepository {
        FROM claimed
        WHERE d.id = claimed.id
        RETURNING d.id, d.canonical_url, d.title, d.content, d.metadata`,
-      [Math.max(1, Math.min(100, Math.floor(limit)))],
+      [Math.max(1, Math.min(100, Math.floor(limit))), documentId ?? null],
     );
     return result.rows as PendingDocument[];
   }
