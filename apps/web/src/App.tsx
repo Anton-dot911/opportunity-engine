@@ -17,7 +17,6 @@ const sourceTypes: { value: SourceType; label: string }[] = [
   { value: 'atom', label: 'Atom feed' },
   { value: 'url', label: 'Web page URL' },
   { value: 'api', label: 'API endpoint' },
-  { value: 'upload', label: 'File upload (reserved)' },
 ];
 
 export function App() {
@@ -97,14 +96,16 @@ export function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: manualName || manualUrl, url: manualUrl }),
       });
-      const result = (await response.json()) as { error?: string; duplicate?: boolean };
+      const result = (await response.json()) as { error?: string; duplicate?: boolean; documentId?: string };
       if (!response.ok) throw new Error(result.reason ?? result.error ?? 'Не вдалося додати URL.');
       const processResponse = await fetch('/api/documents/process', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }),
       });
       if (!processResponse.ok) throw new Error('URL зареєстровано, але обробку документів не вдалося запустити.');
       const processed = (await processResponse.json()) as { processed?: number; failed?: number };
-      setMessage((result.duplicate ? 'URL вже був зареєстрований. ' : 'URL додано. ') + 'Оброблено документів: ' + (processed.processed ?? 0) + ', помилок: ' + (processed.failed ?? 0) + '.');
+      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }) });
+      const signals = signalResponse.ok ? (await signalResponse.json()) as { signalsCreated?: number } : {};
+      setMessage((result.duplicate ? 'URL вже був зареєстрований. ' : 'URL додано. ') + 'ID документа: ' + (result.documentId ?? '—') + '. Оброблено: ' + (processed.processed ?? 0) + ', сигналів-кандидатів: ' + (signals.signalsCreated ?? 0) + '.');
       setManualUrl('');
       setManualName('');
       await loadSources();
@@ -133,9 +134,11 @@ export function App() {
           content,
         }),
       });
-      const result = (await response.json()) as { error?: string; duplicate?: boolean };
+      const result = (await response.json()) as { error?: string; duplicate?: boolean; documentId?: string };
       if (!response.ok) throw new Error(result.error ?? 'Не вдалося завантажити документ.');
-      setMessage((result.duplicate ? 'Документ вже існує. ' : 'Документ збережено. ') + 'Текст доступний у спільному сховищі документів.');
+      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }) });
+      const signals = signalResponse.ok ? (await signalResponse.json()) as { signalsCreated?: number } : {};
+      setMessage((result.duplicate ? 'Документ вже існує. ' : 'Документ збережено. ') + 'ID документа: ' + (result.documentId ?? '—') + '. Сигналів-кандидатів: ' + (signals.signalsCreated ?? 0) + '.');
       form.reset();
       await loadSources();
     } catch (error) {

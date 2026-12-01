@@ -5,13 +5,19 @@ const validateArticleUrl = vi.hoisted(() => vi.fn());
 vi.mock('@oe/connectors', () => ({ validateArticleUrl }));
 
 describe('ManualIngestionService', () => {
-  const repository = { addUrl: vi.fn(), addUpload: vi.fn() };
+  const repository = { addUrl: vi.fn(), addUpload: vi.fn(), linkToOpportunity: vi.fn() };
   let service: ManualIngestionService;
 
   beforeEach(() => {
     vi.clearAllMocks();
     service = new ManualIngestionService(repository as never);
     validateArticleUrl.mockResolvedValue(new URL('https://example.com/article'));
+  });
+
+  it('links a processed document to an opportunity research record', async () => {
+    repository.linkToOpportunity.mockResolvedValue({ documentId: 'doc-3', researchId: 'research-1', duplicate: false });
+    await expect(service.linkToOpportunity({ opportunityId: 'opp-1', documentId: 'doc-3' })).resolves.toMatchObject({ documentId: 'doc-3' });
+    expect(repository.linkToOpportunity).toHaveBeenCalledWith({ opportunityId: 'opp-1', documentId: 'doc-3' });
   });
 
   it('validates and registers operator URLs', async () => {

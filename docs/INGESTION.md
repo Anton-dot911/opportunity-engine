@@ -62,7 +62,9 @@ The operator can upload UTF-8 plain-text or Markdown documents through `POST /ap
 
 URL records deduplicate by source and canonical URL. Upload sources use a content-hash locator and documents deduplicate by source + content hash. Repeated submissions return the existing document ID and a duplicate flag. Uploaded text is immediately available to downstream document consumers; URL documents become available after document processing succeeds.
 
-The operator-facing UI provides both forms. The endpoint remains unauthenticated like the rest of the API; keep the service local/private until authentication and network egress controls are deployed.
+Processed manual documents can be attached to an opportunity's research record with `POST /api/opportunities/:id/research/documents` and `{ "documentId": "<uuid>" }`. Only processed documents with a content hash can be linked. The Research Loop then includes the linked document as an evidence source in its next Context Package. Linking does not verify the document's claims or change opportunity scores/status.
+
+The operator-facing UI provides both forms and triggers signal extraction after intake. The endpoint remains unauthenticated like the rest of the API; keep the service local/private until authentication and network egress controls are deployed.
 
 
 Processed manual documents can be attached to an opportunity's research record with `POST /api/opportunities/:id/research/documents` and `{ "documentId": "<uuid>" }`. Only processed documents with a content hash can be linked. The Research Loop then includes the linked document as an evidence source in its next Context Package. The document remains unverified; linking does not accept its claims or change opportunity scores/status.

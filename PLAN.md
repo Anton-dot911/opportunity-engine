@@ -115,6 +115,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
 - Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
+- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance. Processed documents can be linked to opportunity research and included in subsequent Research Loop Context Packages.
 - Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 - Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 

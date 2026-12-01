@@ -54,6 +54,7 @@ pnpm dev
 - `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.
 - `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.
 - `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).
+- `POST /api/opportunities/:id/research/documents` — link a processed document to an opportunity research record for Research Loop context.
 - `POST /api/opportunities/:id/research/documents` — link a processed document to an opportunity research record for inclusion in Research Loop context.
 - `POST /api/documents/process` — process pending URL documents using the shared secure fetch/extraction worker.
 - `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.
