@@ -258,7 +258,7 @@ export function App() {
               <span className={source.enabled ? 'source-state enabled' : 'source-state'}>{source.enabled ? 'Увімкнено' : 'Вимкнено'}</span>
               {(source.type === 'rss' || source.type === 'atom') && <button type="button" onClick={() => void handleIngest(source)} disabled={!health || !source.enabled || ingestingId !== null}>{ingestingId === source.id ? 'Збір…' : 'Зібрати'}</button>}
               {(source.type === 'rss' || source.type === 'atom') && <button type="button" onClick={() => void loadRuns(source.id)}>Історія</button>}
-              {runsBySource[source.id] && <div className="source-runs"><strong>Останні запуски</strong>{runsBySource[source.id].length === 0 ? <span>Запусків ще немає.</span> : runsBySource[source.id].map((run) => <span key={run.id}>{run.status} · {run.metadata.trigger === 'scheduled' ? 'автоматично' : 'вручну'} · {run.itemsSeen} записів / {run.itemsCreated} нових{run.errorSummary ? ' · ' + run.errorSummary : ''}</span>)}</div>}
+              {runsBySource[source.id] && <div className="source-runs"><strong>Останні запуски</strong>{runsBySource[source.id]?.length === 0 ? <span>Запусків ще немає.</span> : runsBySource[source.id]?.map((run) => <span key={run.id}>{run.status} · {run.metadata.trigger === 'scheduled' ? 'автоматично' : 'вручну'} · {run.itemsSeen} записів / {run.itemsCreated} нових{run.errorSummary ? ' · ' + run.errorSummary : ''}</span>)}</div>}
             </article>
           ))}
         </div>
