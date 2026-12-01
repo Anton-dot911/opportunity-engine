@@ -61,7 +61,8 @@ describe('OpportunityResearchLoopRepository external evidence context', () => {
       inputSnapshot,
     });
     expect(result).toEqual({ id: 'run-1', context_package_id: 'package-1' });
-    expect(db.query.mock.calls[0][0]).toContain('context_package_id = $2');
-    expect(db.query.mock.calls[0][1]).toEqual(['ai-run-1', 'package-1', JSON.stringify(inputSnapshot)]);
+    const updateQuery = db.query.mock.calls[0];
+    expect(updateQuery?.[0]).toContain('context_package_id = $2');
+    expect(updateQuery?.[1]).toEqual(['ai-run-1', 'package-1', JSON.stringify(inputSnapshot)]);
   });
 });
