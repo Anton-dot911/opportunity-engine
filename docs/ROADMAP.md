@@ -24,7 +24,7 @@ Route operator-supplied URLs and supported documents through the existing shared
 - [x] AI Runtime v1: provider-neutral structured generation contract, Anthropic adapter, versioned prompts, bounded timeout/retry, execution logs, token usage, and optional cost estimate.
 - [x] Research Loop v1/v2: one bounded operator-triggered cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights; findings remain unverified pending operator review.
 - [x] Experiment Tracker v1: draft → explicit operator approval → start → immutable result; completion atomically appends linked Opportunity Feedback.
-- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
+- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.\n- [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 
 ## Current implementation limitations
 

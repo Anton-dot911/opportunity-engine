@@ -23,7 +23,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 Implemented: source registry; operator-triggered RSS/Atom ingestion; document normalization and deduplication; deterministic signal/entity extraction; evidence-linked hypotheses; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; immutable operator score snapshots; deterministic ranking; append-only feedback; human-reviewed Learning Insights; provider-neutral AI Runtime v1 with an Anthropic adapter; bounded operator-triggered Research Loop v1/v2; and an operator-approved Experiment Tracker with an operator-facing workflow, immutable results, and feedback linkage.
 
-Remaining MVP gaps: general operator URL/document ingestion into the shared ingestion pipeline and scheduled source collection. These are not represented as completed capabilities.
+Remaining MVP gap: scheduled source collection. These are not represented as completed capabilities.
 
 Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; automatic opportunity status/score/ranking policy changes; autonomous acceptance of Learning Insights; model training; a large multi-agent framework; microservices/Kubernetes; and a mandatory vector database before retrieval needs justify it.
 
@@ -65,7 +65,7 @@ The current scoring implementation stores immutable operator-assessed snapshots 
 Application skeleton, strict TypeScript, workspace, validated environment configuration, PostgreSQL migrations, API health endpoint, Docker Compose, and existing quality workflow.
 
 ### Phase 1 — Discovery and document processing (partially complete)
-Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. General operator URL/document intake and scheduled collection remain outstanding.
+Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. Manual URL intake and TXT/Markdown uploads are implemented; scheduled collection remains outstanding.
 
 ### Phase 2 — Signal, entity, and hypothesis detection (implemented v1/v2)
 Deterministic candidate signal extraction, evidence-linked organization mentions/relationships, and entity/category hypotheses requiring at least two distinct source documents. Extraction remains heuristic and does not prove causation or demand.
@@ -99,7 +99,7 @@ Strict TypeScript; runtime validation at boundaries; domain logic independent of
 
 Implementation exists; types and runtime validation are present; relevant tests pass; failure paths are handled; provenance/auditability are preserved; documentation is updated; feature is verified in the running app or automated test. Changes are delivered through a focused pull request and are not merged without explicit operator confirmation.
 
-## 12. Current status after PR #31
+## 12. Current status after PR #34
 
 - Foundation: complete.
 - Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection and general manual URL/document ingestion remain outstanding.
@@ -114,7 +114,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Research Loop v1/v2: operator-triggered bounded cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs must be supplied by the operator; findings remain unverified until reviewed.
 - Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
-- Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
+- Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.\n- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 
 ## 13. Next implementation step
 

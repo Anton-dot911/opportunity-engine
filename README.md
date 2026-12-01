@@ -25,7 +25,7 @@ pnpm dev
 
 ## Implemented capabilities
 
-- **Discovery and ingestion:** source registry; operator-triggered RSS/Atom collection; normalized feed entries; URL/content-hash deduplication; ingestion run tracking.
+- **Discovery and ingestion:** source registry; operator-triggered RSS/Atom collection; manual URL intake through secure article processing; TXT/Markdown uploads; provenance and URL/content-hash deduplication.
 - **Document processing:** bounded HTTP(S) fetching, redirect and response limits, SSRF protections, Readability extraction, normalized text, metadata, and provenance.
 - **Signal and entity layer:** deterministic heuristic candidate signals; organization mentions and evidence-linked relationships with review states.
 - **Hypothesis engine:** recurring signal patterns grouped by organization/category, minimum two distinct source documents, and evidence links. Hypotheses are research leads, not proof of demand or causation.
@@ -52,7 +52,7 @@ pnpm dev
 
 - `GET /api/health` — API process health.
 - `GET /api/sources`, `POST /api/sources` — list and register sources.
-- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.
+- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.\n- `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.\n- `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).\n- `POST /api/documents/process` — process pending URL documents using the shared secure fetch/extraction worker.
 - `POST /api/signals/extract`, `POST /api/entities/extract` — extract candidate signals and entity relationships.
 - `POST /api/hypotheses/generate` — generate evidence-linked draft hypotheses.
 - `POST /api/opportunities/generate` — conservatively create opportunities with an explicit economic mechanism.
