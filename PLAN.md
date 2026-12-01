@@ -114,16 +114,10 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Research Loop v1/v2: operator-triggered bounded cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs must be supplied by the operator; findings remain unverified until reviewed.
 - Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
-- Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.\n- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
+- Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
+- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
+- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 
 ## 13. Next implementation step
 
-Implement general operator URL/document ingestion through the shared ingestion and document-processing pipeline. Reuse the existing safe HTTP fetching, normalization, deduplication, and provenance mechanisms rather than creating a parallel research-only ingestion path.
-
-Acceptance criteria:
-- Operator-supplied URLs and supported document types enter the shared document pipeline.
-- Persisted documents retain source URL, canonical URL, content hash, fetch metadata, and processing state.
-- Repeated submissions are idempotent and deduplicate correctly.
-- Ingested documents can be linked to signals, opportunity evidence, and Research Loop packages.
-- Input validation, file/type/size limits, SSRF protections, and failure states are tested.
-- Existing quality checks pass; no new CI workflow is introduced.
+Implement bounded scheduled collection for enabled registered sources, with observable run history, safe retry behavior, and idempotent persistence. Reuse the existing ingestion service and do not introduce new CI workflows.

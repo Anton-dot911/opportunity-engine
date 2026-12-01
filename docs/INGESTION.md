@@ -53,3 +53,13 @@ This endpoint accepts URLs supplied by an operator; it does not discover sources
 The shared secure HTTP transport validates all DNS answers and pins the selected public address for each request; redirects are handled manually and revalidated. This reduces DNS-rebinding/TOCTOU exposure. Network-level egress controls, authentication and rate limiting are still required before exposing fetch endpoints publicly.
 
 The ingestion API has no authentication or rate limiting. CORS is not an access-control mechanism; deployment must remain local/private until authentication and outbound network controls are added.
+
+## Manual URL and document intake
+
+The operator can add a single web page with `POST /api/ingestion/url` using `{ "name": "...", "url": "https://..." }`. The URL is validated before registration (HTTP/HTTPS only, no credentials, public DNS addresses only). A pending document is inserted into the same `documents` table and then processed by the existing `POST /api/documents/process` worker, which uses the shared secure fetcher and Readability extractor. Redirects and destination DNS addresses are revalidated during fetch.
+
+The operator can upload UTF-8 plain-text or Markdown documents through `POST /api/ingestion/upload` using `{ "name": "...", "fileName": "notes.md", "mimeType": "text/markdown", "content": "..." }`. The API accepts `.txt`, `.md`, and `.markdown` only, with a 100,000-character content limit. Text is newline-normalized, SHA-256 hashed, and stored as a processed document with upload provenance. HTML, PDF, office, archive, and binary parsing are not supported.
+
+URL records deduplicate by source and canonical URL. Upload sources use a content-hash locator and documents deduplicate by source + content hash. Repeated submissions return the existing document ID and a duplicate flag. Uploaded text is immediately available to downstream document consumers; URL documents become available after document processing succeeds.
+
+The operator-facing UI provides both forms. The endpoint remains unauthenticated like the rest of the API; keep the service local/private until authentication and network egress controls are deployed.

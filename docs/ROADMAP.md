@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Manual URL/document ingestion
+## Current milestone: Scheduled source collection
 
-Route operator-supplied URLs and supported documents through the existing shared ingestion and document-processing pipeline. Preserve provenance and deduplication; do not introduce autonomous discovery or external actions.
+Add bounded scheduling for enabled registered sources using the existing ingestion service, with run tracking and safe retry behavior.
 
 ## Completed
 
@@ -24,7 +24,9 @@ Route operator-supplied URLs and supported documents through the existing shared
 - [x] AI Runtime v1: provider-neutral structured generation contract, Anthropic adapter, versioned prompts, bounded timeout/retry, execution logs, token usage, and optional cost estimate.
 - [x] Research Loop v1/v2: one bounded operator-triggered cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights; findings remain unverified pending operator review.
 - [x] Experiment Tracker v1: draft → explicit operator approval → start → immutable result; completion atomically appends linked Opportunity Feedback.
-- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.\n- [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
+- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
+- [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
+- [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
 
 ## Current implementation limitations
 
@@ -33,7 +35,6 @@ Route operator-supplied URLs and supported documents through the existing shared
 - Entity-aware hypotheses do not establish causation, customer demand, or a validated business opportunity.
 - Opportunity generation uses a conservative heuristic economic-mechanism gate; economics remain unknown/null until supported by evidence.
 - Scheduled source collection is not implemented.
-- General manual URL/document ingestion into the shared ingestion pipeline is not complete.
 - Research Loop packages are bounded by item counts and a serialized-size budget; only active, currently valid Context Items and accepted Learning Insights are eligible.
 - External Research Connector accepts operator-supplied URLs only; it does not discover URLs or autonomously search the web.
 - AI Runtime currently ships one concrete provider adapter (Anthropic). Cost is estimated only when explicit token rates are configured.
@@ -43,8 +44,6 @@ Route operator-supplied URLs and supported documents through the existing shared
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Context Package Integration in Research Loop | Assemble bounded research context through the existing Context Package mechanism and associate each run with an immutable snapshot | Research runs are reproducible; package/snapshot identity and provenance are traceable; tests cover eligibility, bounds, and failure paths |
-| Manual URL/document ingestion | Route operator-supplied URLs and supported documents through the shared ingestion/document pipeline | Persisted normalized documents retain provenance, deduplicate correctly, and can be linked to downstream signals/research |
 | Scheduled source collection | Add bounded scheduling for enabled registered sources with run tracking and safe retry behavior | Due sources are collected predictably; failures are observable; duplicate ingestion remains idempotent |
 | Learning evaluation from verified experiment outcomes | Improve evidence quality and reporting for recurring factors without automatic policy changes | Insights expose sample size, outcome basis, uncertainty, and review history; operator retains acceptance authority |
 | Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |

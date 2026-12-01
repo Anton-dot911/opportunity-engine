@@ -43,7 +43,6 @@ pnpm dev
 - Signal/entity extraction is heuristic; global entity resolution is not implemented.
 - Hypotheses do not establish causation, customer demand, or opportunity viability.
 - Scheduled source collection is not implemented.
-- General manual URL/document ingestion into the shared ingestion pipeline is not complete.
 - External Research Connector accepts operator-supplied URLs only; there is no autonomous URL discovery or web search.
 - Anthropic is the only concrete AI provider adapter currently implemented.
 - Experiment execution remains an operator responsibility.
@@ -52,7 +51,13 @@ pnpm dev
 
 - `GET /api/health` — API process health.
 - `GET /api/sources`, `POST /api/sources` — list and register sources.
-- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.\n- `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.\n- `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).\n- `POST /api/documents/process` — process pending URL documents using the shared secure fetch/extraction worker.
+- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.
+- `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.
+- `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).
+- `POST /api/documents/process` — process pending URL documents using the shared secure fetch/extraction worker.
+- `POST /api/ingestion/url` — queue one operator-supplied URL in the shared document pipeline.
+- `POST /api/ingestion/upload` — store a plain-text or Markdown document (maximum 100,000 characters).
+- `POST /api/documents/process` — process pending URL documents using the shared secure fetch/extraction worker.
 - `POST /api/signals/extract`, `POST /api/entities/extract` — extract candidate signals and entity relationships.
 - `POST /api/hypotheses/generate` — generate evidence-linked draft hypotheses.
 - `POST /api/opportunities/generate` — conservatively create opportunities with an explicit economic mechanism.
