@@ -105,6 +105,18 @@ export class OpportunityResearchLoopRepository {
     }
   }
 
+  async attachContextPackage(input: { runId: string; contextPackageId: string; inputSnapshot: unknown }) {
+    const result = await pool.query(
+      `UPDATE opportunity_research_runs
+       SET context_package_id = $2, input_snapshot = $3::jsonb
+       WHERE ai_run_id = $1 AND status = 'running'
+       RETURNING id, context_package_id`,
+      [input.runId, input.contextPackageId, JSON.stringify(input.inputSnapshot)],
+    );
+    if (!result.rows[0]) throw new Error('RESEARCH_RUN_NOT_FOUND');
+    return result.rows[0];
+  }
+
   async saveRun(input: {
     runId: string; outputSnapshot: unknown; nextAction: string;
     researchId: string; questions: unknown[]; findings: unknown[];

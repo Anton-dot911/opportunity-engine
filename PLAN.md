@@ -23,7 +23,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 Implemented: source registry; operator-triggered RSS/Atom ingestion; document normalization and deduplication; deterministic signal/entity extraction; evidence-linked hypotheses; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; immutable operator score snapshots; deterministic ranking; append-only feedback; human-reviewed Learning Insights; provider-neutral AI Runtime v1 with an Anthropic adapter; bounded operator-triggered Research Loop v1/v2; and an operator-approved Experiment Tracker with an operator-facing workflow, immutable results, and feedback linkage.
 
-Remaining MVP gaps: package-based context assembly in Research Loop; general operator URL/document ingestion into the shared ingestion pipeline; and scheduled source collection. These are not represented as completed capabilities.
+Remaining MVP gaps: general operator URL/document ingestion into the shared ingestion pipeline and scheduled source collection. These are not represented as completed capabilities.
 
 Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; automatic opportunity status/score/ranking policy changes; autonomous acceptance of Learning Insights; model training; a large multi-agent framework; microservices/Kubernetes; and a mandatory vector database before retrieval needs justify it.
 
@@ -71,7 +71,7 @@ Source registry, operator-triggered RSS/Atom collection, normalization, deduplic
 Deterministic candidate signal extraction, evidence-linked organization mentions/relationships, and entity/category hypotheses requiring at least two distinct source documents. Extraction remains heuristic and does not prove causation or demand.
 
 ### Phase 3 — Context Layer (foundation implemented)
-Generic context items, provenance, priority/confidence, lifecycle/validity, retrieval, task-specific Context Packages, and immutable snapshots are implemented. Integration of package assembly into Research Loop remains outstanding.
+Generic context items, provenance, priority/confidence, lifecycle/validity, retrieval, task-specific Context Packages, and immutable snapshots are implemented. Context Package assembly is integrated into Research Loop with a recorded immutable snapshot reference.
 
 ### Phase 4 — Opportunity and validation (implemented v1)
 Structured opportunities with conservative economic-mechanism gate and evidence snapshots; validation/research records for evidence, findings, unknowns, and conclusions.
@@ -80,7 +80,7 @@ Structured opportunities with conservative economic-mechanism gate and evidence 
 Immutable operator score snapshots, deterministic ranking, append-only realized-outcome feedback, recurring Learning Insight candidates, and mandatory human review.
 
 ### Phase 6 — AI Runtime and bounded Research Loop (implemented v1/v2)
-Provider-neutral AI contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and one operator-triggered research cycle. Research Loop can use stored opportunity evidence, linked external documents fetched from operator-supplied URLs, and accepted Learning Insights. Findings remain unverified pending operator review. Full package-based context assembly remains the next integration task.
+Provider-neutral AI contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and one operator-triggered research cycle. Research Loop assembles a bounded immutable Context Package from opportunity evidence, processed operator-supplied documents, accepted Learning Insights, and eligible active Context Items. Each run records the package identity and selection provenance. Findings remain unverified pending operator review.
 
 ### Phase 7 — Experiment Tracker and operator workflow (implemented v1)
 Draft → explicit operator approval → start → immutable result. Completion atomically appends linked Opportunity Feedback. The UI supports controlled editable templates and result capture. The application does not execute external experiments.
@@ -89,7 +89,7 @@ Draft → explicit operator approval → start → immutable result. Completion 
 
 The implemented path supports source registration and RSS/Atom ingestion → provenance-linked documents → evidence-linked signals and hypotheses → conservative opportunity creation → validation/research → deterministic scoring/ranking → operator-approved experiment → immutable actual result → append-only feedback → reviewed Learning Insights.
 
-This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. The main integration gap is consistent, reproducible Context Package assembly for Research Loop. Collection scheduling and general manual URL/document ingestion are also incomplete.
+This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. General manual URL/document ingestion and scheduled source collection remain incomplete.
 
 ## 10. Engineering rules
 
@@ -114,17 +114,16 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Research Loop v1/v2: operator-triggered bounded cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs must be supplied by the operator; findings remain unverified until reviewed.
 - Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
-- Known integration gap: Context Packages are implemented but Research Loop does not yet use a unified package-based context assembly and snapshot reference for each run.
+- Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
 
 ## 13. Next implementation step
 
-Integrate Context Packages into Research Loop through one bounded, operator-triggered cycle. Assemble a task-specific package from eligible opportunity evidence/context and accepted Learning Insights, persist or reference its immutable snapshot in the research execution record, and pass only the bounded package content to the AI Runtime. Preserve source provenance and validate every evidence reference. Findings must remain unverified pending operator review.
+Implement general operator URL/document ingestion through the shared ingestion and document-processing pipeline. Reuse the existing safe HTTP fetching, normalization, deduplication, and provenance mechanisms rather than creating a parallel research-only ingestion path.
 
 Acceptance criteria:
-- Research Loop uses a reproducible Context Package rather than assembling parallel ad hoc context lists.
-- Each run records the package/snapshot identity and relevant provenance.
-- Package selection is deterministic, bounded, and respects context lifecycle/validity and review state.
-- Accepted Learning Insights remain optional and only enter context under existing review rules.
-- AI cannot mutate opportunity status, scores, ranking weights, generation rules, or accept insights.
-- Unit and integration tests cover package selection, snapshot traceability, budget/size limits, and failure paths.
-- Existing CI checks pass; no new CI workflow is introduced.
+- Operator-supplied URLs and supported document types enter the shared document pipeline.
+- Persisted documents retain source URL, canonical URL, content hash, fetch metadata, and processing state.
+- Repeated submissions are idempotent and deduplicate correctly.
+- Ingested documents can be linked to signals, opportunity evidence, and Research Loop packages.
+- Input validation, file/type/size limits, SSRF protections, and failure states are tested.
+- Existing quality checks pass; no new CI workflow is introduced.

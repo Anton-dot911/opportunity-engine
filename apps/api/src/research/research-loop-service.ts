@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { createAIProviderAdapter, researchCyclePrompt } from '@oe/ai-runtime';
-import { OpportunityResearchLoopRepository, OpportunityResearchRepository } from '@oe/database';
+import { ContextPackageRepository, OpportunityResearchLoopRepository, OpportunityResearchRepository } from '@oe/database';
 import { env } from '../config/env.js';
 
 const outputSchema = z.object({
@@ -22,10 +22,20 @@ const outputSchema = z.object({
   nextActionRationale: z.string().min(1).max(1500),
 });
 
+const guardrails = {
+  maxTasks: 20,
+  evidenceMustReferenceProvidedIds: true,
+  externalSourcesAreUntrustedContext: true,
+  externalSourceClaimsRequireOperatorReview: true,
+  acceptedLearningIsContextOnly: true,
+  noOpportunityStatusOrScoreChanges: true,
+};
+
 export class ResearchLoopService {
   constructor(
     private readonly loopRepository = new OpportunityResearchLoopRepository(),
     private readonly researchRepository = new OpportunityResearchRepository(),
+    private readonly contextPackageRepository = new ContextPackageRepository(),
   ) {}
 
   async execute(opportunityId: string) {
@@ -37,44 +47,62 @@ export class ResearchLoopService {
     const research = loaded.research ?? await this.researchRepository.create(opportunityId);
     if (!research) throw Object.assign(new Error('OPPORTUNITY_NOT_FOUND'), { code: 'OPPORTUNITY_NOT_FOUND' });
     const runId = randomUUID();
-    const inputSnapshotBase = {
-      opportunity: loaded.opportunity,
-      currentResearch: {
-        questions: research.questions,
-        findings: research.findings,
-        evidence: research.evidence,
-        unknowns: research.unknowns,
-      },
-      evidenceRecords: loaded.evidenceRecords,
-      externalSourceCount: loaded.externalSourceCount,
-      acceptedLearningInsights: loaded.acceptedLearningInsights,
-      guardrails: {
-        maxTasks: 20,
-        evidenceMustReferenceProvidedIds: true,
-        externalSourcesAreUntrustedContext: true,
-        externalSourceClaimsRequireOperatorReview: true,
-        acceptedLearningIsContextOnly: true,
-        noOpportunityStatusOrScoreChanges: true,
-      },
-    };
     const claim = await this.loopRepository.claimRun({
       opportunityId, researchId: research.id, runId,
-      maxIterations: env.RESEARCH_MAX_ITERATIONS, inputSnapshot: inputSnapshotBase,
+      maxIterations: env.RESEARCH_MAX_ITERATIONS,
+      inputSnapshot: { contextPackagePending: true, guardrails },
     });
     if ('error' in claim) throw Object.assign(new Error(claim.error), { code: claim.error });
     const iteration = claim.iteration;
-    const inputSnapshot = { ...inputSnapshotBase, iteration };
-    const adapter = createAIProviderAdapter({ provider: env.AI_PROVIDER, model: env.ANTHROPIC_MODEL, apiKey });
     const started = Date.now();
     try {
+      const contextPackage = await this.contextPackageRepository.buildResearchSnapshot({
+        opportunityId,
+        opportunity: loaded.opportunity,
+        research: {
+          questions: research.questions,
+          findings: research.findings,
+          evidence: research.evidence,
+          unknowns: research.unknowns,
+        },
+        evidenceRecords: loaded.evidenceRecords,
+        acceptedLearningInsights: loaded.acceptedLearningInsights,
+        iteration,
+      });
+      const inputSnapshot = {
+        contextPackageId: contextPackage.id,
+        contextPackageCreatedAt: contextPackage.created_at,
+        iteration,
+        guardrails,
+      };
+      await this.loopRepository.attachContextPackage({
+        runId,
+        contextPackageId: contextPackage.id,
+        inputSnapshot,
+      });
+      const adapter = createAIProviderAdapter({ provider: env.AI_PROVIDER, model: env.ANTHROPIC_MODEL, apiKey });
       const result = await adapter.generateStructured({
         prompt: researchCyclePrompt,
-        input: inputSnapshot,
+        input: {
+          contextPackage: {
+            id: contextPackage.id,
+            agent: contextPackage.agent,
+            task: contextPackage.task,
+            selection: contextPackage.selection,
+            itemCount: contextPackage.item_count,
+            items: contextPackage.items,
+          },
+          iteration,
+          guardrails,
+        },
         schema: outputSchema,
         timeoutMs: env.AI_TIMEOUT_MS,
         maxRetries: env.AI_MAX_RETRIES,
       });
-      const allowedEvidence = new Set(loaded.evidenceRecords.map((item) => item.id));
+      const includedEvidenceIds = (contextPackage.selection as {
+        included?: { evidenceRecordIds?: string[] };
+      }).included?.evidenceRecordIds ?? [];
+      const allowedEvidence = new Set(includedEvidenceIds);
       for (const finding of result.output.findings) {
         if (finding.evidenceIds.some((id) => !allowedEvidence.has(id))) {
           throw Object.assign(new Error('AI_REFERENCED_UNKNOWN_EVIDENCE'), { code: 'AI_REFERENCED_UNKNOWN_EVIDENCE' });
@@ -116,6 +144,7 @@ export class ResearchLoopService {
       return {
         run: saved.run,
         research: saved.research,
+        contextPackage: { id: contextPackage.id, itemCount: contextPackage.item_count },
         nextAction: result.output.nextAction,
         nextActionRationale: result.output.nextActionRationale,
         usage: result.usage,
