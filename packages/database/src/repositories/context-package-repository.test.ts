@@ -52,11 +52,13 @@ describe('ContextPackageRepository research snapshots', () => {
 
     expect(result.id).toBe('package-1');
     expect(db.query).toHaveBeenCalledTimes(2);
-    expect(db.query.mock.calls[0][0]).toContain("WHERE status = 'active'");
-    expect(db.query.mock.calls[0][0]).toContain('valid_until IS NULL OR valid_until > now()');
-    expect(db.query.mock.calls[0][0]).toContain('LIMIT 25');
-    const insertedItems = JSON.parse(db.query.mock.calls[1][1][3] as string);
-    const selection = JSON.parse(db.query.mock.calls[1][1][2] as string);
+    const contextQuery = db.query.mock.calls[0];
+    const insertQuery = db.query.mock.calls[1];
+    expect(contextQuery?.[0]).toContain("WHERE status = 'active'");
+    expect(contextQuery?.[0]).toContain('valid_until IS NULL OR valid_until > now()');
+    expect(contextQuery?.[0]).toContain('LIMIT 25');
+    const insertedItems = JSON.parse(String(insertQuery?.[1]?.[3]));
+    const selection = JSON.parse(String(insertQuery?.[1]?.[2]));
     expect(insertedItems.map((item: { kind: string }) => item.kind)).toEqual([
       'opportunity', 'current_research', 'evidence', 'accepted_learning_insight', 'context_item',
     ]);
