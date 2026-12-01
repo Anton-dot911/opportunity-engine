@@ -26,6 +26,7 @@ Improve evidence quality and reporting for recurring factors without automatic p
 - [x] Experiment Tracker v1: draft → explicit operator approval → start → immutable result; completion atomically appends linked Opportunity Feedback.
 - [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
 - [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
+- [x] Scheduled source collection: opt-in RSS/Atom schedules, bounded batches, database-safe claims, observable run history, idempotent writes, and capped exponential retry backoff.
 
 ## Current implementation limitations
 
@@ -44,7 +45,7 @@ Improve evidence quality and reporting for recurring factors without automatic p
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
 | Learning evaluation from verified experiment outcomes | Report outcome basis, sample size, uncertainty, and review history for recurring Learning Insights | Evaluation metadata is derived from verified immutable experiment results; operator review remains mandatory |
-| Learning evaluation from verified experiment outcomes | Improve evidence quality and reporting for recurring factors without automatic policy changes | Insights expose sample size, outcome basis, uncertainty, and review history; operator retains acceptance authority |
+
 | Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |
 
 ## Delivery and autonomy policy
