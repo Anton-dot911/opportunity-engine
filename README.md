@@ -1,6 +1,8 @@
 # Opportunity Engine
 
-Foundation implementation for the Opportunity Engine platform.
+An evidence-driven system for discovering, analyzing, validating, and prioritizing real business opportunities, then learning from measured outcomes. It is not an idea generator or a general-purpose chat application.
+
+Core loop: **Collect → Normalize → Detect → Context → Hypothesize → Validate → Rank → Experiment → Learn.**
 
 ## Requirements
 
@@ -20,31 +22,50 @@ pnpm dev
 
 - Web: http://localhost:5173
 - API health: http://localhost:4000/api/health
-- Sources API: http://localhost:4000/api/sources
 
-## API endpoints
+## Implemented capabilities
+
+- **Discovery and ingestion:** source registry; operator-triggered RSS/Atom collection; normalized feed entries; URL/content-hash deduplication; ingestion run tracking.
+- **Document processing:** bounded HTTP(S) fetching, redirect and response limits, SSRF protections, Readability extraction, normalized text, metadata, and provenance.
+- **Signal and entity layer:** deterministic heuristic candidate signals; organization mentions and evidence-linked relationships with review states.
+- **Hypothesis engine:** recurring signal patterns grouped by organization/category, minimum two distinct source documents, and evidence links. Hypotheses are research leads, not proof of demand or causation.
+- **Context Layer:** generic context items, provenance, priority/confidence, lifecycle/validity, task-specific Context Packages, retrieval, and immutable snapshots.
+- **Opportunity engine:** structured opportunity records, conservative economic-mechanism gate, evidence snapshots, and lifecycle API.
+- **Validation and research:** structured questions, findings, evidence, unknowns, conclusions, and bounded operator-triggered research.
+- **Scoring and ranking:** immutable operator-assessed six-dimension score snapshots, explicit unknown handling, and deterministic advisory ranking. Ranking does not change lifecycle status.
+- **Feedback and Learning:** append-only realized outcomes and metrics; recurring Learning Insight candidates; mandatory human review and append-only review history.
+- **AI Runtime:** provider-neutral contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and optional cost estimation.
+- **Research Loop v1/v2:** one bounded operator-triggered cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs are operator-supplied; findings remain unverified until reviewed.
+- **Experiment Tracker and operator workflow:** draft → explicit operator approval → start → immutable result; result completion atomically appends linked feedback. The UI provides editable buyer-demand, willingness-to-pay, and operational-feasibility templates. The application does not perform external experiments.
+
+## Current limitations
+
+- Signal/entity extraction is heuristic; global entity resolution is not implemented.
+- Hypotheses do not establish causation, customer demand, or opportunity viability.
+- Scheduled source collection is not implemented.
+- General manual URL/document ingestion into the shared ingestion pipeline is not complete.
+- Research Loop does not yet use a unified Context Package assembly and immutable package snapshot for each run.
+- External Research Connector accepts operator-supplied URLs only; there is no autonomous URL discovery or web search.
+- Anthropic is the only concrete AI provider adapter currently implemented.
+- Experiment execution remains an operator responsibility.
+
+## API overview
 
 - `GET /api/health` — API process health.
-- `GET /api/sources` — list registered sources (maximum 100).
-- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source and persist new feed entries.
-- `POST /api/sources` — create a source. JSON body: `{ "name": "Example feed", "type": "rss", "locator": "https://example.com/feed.xml" }`.
-- `POST /api/signals/extract` — extract deterministic candidate signals from processed documents.
-- `POST /api/entities/extract` — extract organization mentions and evidence-backed relationships.
-- `POST /api/hypotheses/generate` — generate draft hypotheses from recurring signal categories (requires signals from at least two distinct documents per category).
-- `POST /api/opportunities/generate` — create opportunities only when a hypothesis has an explicit economic mechanism and linked evidence.
-- `POST /api/opportunities/:id/validations` and `GET/PATCH` — manage bounded validation records.
-- `POST/GET /api/opportunities/:id/research`, `PATCH /api/research/:id` — manage structured research records.
-- `POST/GET /api/opportunities/:id/scores` — create and inspect immutable operator-assessed score snapshots.
-- `GET /api/opportunities/ranking` — deterministic advisory ranking; does not change opportunity lifecycle.
-- `POST/GET /api/opportunities/:id/feedback` — record realized outcomes and operator-entered lessons.
-- `POST/GET /api/opportunities/:id/experiments` — create draft experiments and list opportunity experiments.
-- `POST /api/experiments/:id/approve` and `POST /api/experiments/:id/start` — explicit approval and start transitions.
-- `POST /api/experiments/:id/results` — record a completed experiment result; atomically creates linked feedback for Learning.
-- The operator interface includes three editable experiment templates (buyer demand, willingness to pay, operational feasibility), explicit approval/start actions, and immutable result capture. Templates are prompts for test design, not autonomous actions.
-- `POST /api/learning/insights/generate`, `GET /api/learning/insights`, `PATCH /api/learning/insights/:id/review`, `GET /api/learning/insights/:id/reviews` — generate and review recurring learning candidates.
+- `GET /api/sources`, `POST /api/sources` — list and register sources.
+- `POST /api/sources/:id/ingest` — manually collect a registered RSS/Atom source.
+- `POST /api/signals/extract`, `POST /api/entities/extract` — extract candidate signals and entity relationships.
+- `POST /api/hypotheses/generate` — generate evidence-linked draft hypotheses.
+- `POST /api/opportunities/generate` — conservatively create opportunities with an explicit economic mechanism.
+- `POST/GET /api/opportunities/:id/validations` — manage validation records.
+- `POST/GET /api/opportunities/:id/research`, `PATCH /api/research/:id` — manage structured research.
+- `POST/GET /api/opportunities/:id/scores`, `GET /api/opportunities/ranking` — score snapshots and deterministic ranking.
+- `POST/GET /api/opportunities/:id/feedback` — append realized outcomes and lessons.
+- `POST/GET /api/opportunities/:id/experiments` — create drafts and list experiments.
+- `POST /api/experiments/:id/approve`, `POST /api/experiments/:id/start`, `POST /api/experiments/:id/results` — operator-controlled experiment lifecycle and immutable result capture.
+- `POST /api/learning/insights/generate`, `GET /api/learning/insights`, `PATCH /api/learning/insights/:id/review`, `GET /api/learning/insights/:id/reviews` — generate and review Learning Insight candidates.
 - `POST /api/opportunities/:id/research/run` — run one bounded AI research cycle (requires configured AI provider).
-- `POST /api/opportunities/:id/research/sources` — fetch up to five operator-supplied article URLs under `RESEARCH_ALLOWED_HOSTS` and store provenance-linked documents.
-- `GET /api/opportunities/:id/research/sources` — list source records linked to an opportunity's research.
+- `POST /api/opportunities/:id/research/sources`, `GET /api/opportunities/:id/research/sources` — retrieve operator-supplied URLs under the configured host allowlist and list linked source records.
 
 Source types: `url`, `rss`, `atom`, `upload`, `api`.
 
@@ -53,22 +74,20 @@ Source types: `url`, `rss`, `atom`, `upload`, `api`.
 ```bash
 pnpm typecheck
 pnpm test
+pnpm --filter @oe/api test:integration
 pnpm build
 ```
 
-## Current implementation
+The repository's existing quality workflow also runs database migrations and the checks above. Do not add CI workflows without an explicit requirement.
 
-- React + Vite operator interface
-- Fastify API with validated environment configuration
-- API health endpoint and source registry endpoints
-- PostgreSQL schema migration runner and initial domain tables
-- Source repository backed by PostgreSQL
-- Docker Compose database service
-- pnpm workspace and GitHub Actions quality workflow
-- Operator-triggered RSS/Atom collection, feed-entry normalization, PostgreSQL document persistence, ingestion run tracking, and URL/content-hash deduplication
-- Article-fetching connector with HTTP(S) validation, bounded redirects, timeout, response-type checks, and streamed byte limit
-- Readability-based article extraction with metadata, normalized text, and SHA-256 content hash
+## Documentation
 
-The operator workflow now includes opportunity validation, structured research records, an operator-approved Experiment Tracker with immutable results linked into append-only Feedback, immutable scoring snapshots, deterministic ranking, realized-outcome feedback, and human-reviewed recurring Learning Insights. AI Runtime v1 and the first operator-triggered Research Loop v1 are implemented as bounded, provider-adaptable components. Research Loop v2 also analyzes up to 10 provenance-linked external documents (6,000-character excerpts each) previously retrieved through operator-supplied URLs. Source citations are validated, but AI findings remain unverified and require operator review. It does not discover URLs or fetch arbitrary sources during AI execution. Full-page extraction is available as a connector primitive but is not yet wired into the ingestion endpoint or persisted to the document pipeline. Scheduled polling and manual URL/document ingestion remain outstanding.
+- [Implementation Plan](./PLAN.md)
+- [Coding Agent Instructions](./CLAUDE.md)
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Roadmap](./docs/ROADMAP.md)
+- [Ingestion and security notes](./docs/INGESTION.md)
 
-See [docs/INGESTION.md](./docs/INGESTION.md) for ingestion limits and security notes, [PLAN.md](./PLAN.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), and [docs/ROADMAP.md](./docs/ROADMAP.md).
+## Operating principles
+
+Evidence before conclusions. AI is advisory, not numerical truth. Deterministic code owns calculations, scoring, ranking, and state transitions. Context and results retain provenance and history. Consequential decisions and external actions remain under operator control.
