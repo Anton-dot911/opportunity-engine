@@ -2,7 +2,7 @@
 
 ## 1. Vision
 
-Build an evidence-driven system that discovers, explains, validates, and prioritizes economically meaningful opportunities. This is not a generic chatbot that generates business ideas. It is a research system that converts fragmented information into traceable hypotheses and actionable opportunities.
+Build an evidence-driven system that discovers, explains, validates, and prioritizes economically meaningful opportunities. This is not a generic chatbot that generates business ideas. It is a research system that converts fragmented information into traceable hypotheses and actionable opportunities, then learns from measured real-world outcomes.
 
 Core loop: Collect → Normalize → Detect → Context → Hypothesize → Validate → Rank → Experiment → Learn.
 
@@ -11,19 +11,21 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 1. Evidence before conclusions; every material claim links to evidence or is marked as an assumption.
 2. Separate facts, signals, hypotheses, assumptions, decisions, and risks.
 3. Make economics explicit: revenue, costs, margin, capital, payback, and time-to-test when known.
-4. AI is not numerical truth; calculations and scoring are deterministic and tested.
-5. Shared context is versioned and reusable.
-6. Consequential external actions require operator approval.
+4. AI is not numerical truth; calculations, scoring, ranking, and lifecycle transitions are deterministic and tested.
+5. Shared context is versioned, provenance-linked, and reusable.
+6. Consequential external actions require explicit operator approval.
 7. AI, search, and ingestion providers are replaceable adapters.
 8. Start with a modular monolith; split services only when justified.
-9. Bound autonomy with budgets, timeouts, iterations, and stop conditions.
-10. Preserve traceability and audit history.
+9. Bound autonomy with budgets, timeouts, retries, iteration limits, and stop conditions.
+10. Preserve traceability, immutable snapshots, and audit history.
 
 ## 3. MVP scope
 
-Included: configurable sources; RSS/Atom ingestion; document normalization and deduplication; signal/entity/hypothesis extraction; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; explainable operator-assessed scoring; deterministic ranking; realized-outcome feedback; reviewed Learning Insights; provider-neutral AI Runtime v1; a bounded operator-triggered Research Loop with provenance-linked external source analysis and human review; and an operator-approved Experiment Tracker with immutable result capture and feedback linkage.
+Implemented: source registry; operator-triggered RSS/Atom ingestion; document normalization and deduplication; deterministic signal/entity extraction; evidence-linked hypotheses; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; immutable operator score snapshots; deterministic ranking; append-only feedback; human-reviewed Learning Insights; provider-neutral AI Runtime v1 with an Anthropic adapter; bounded operator-triggered Research Loop v1/v2; and an operator-approved Experiment Tracker with an operator-facing workflow, immutable results, and feedback linkage.
 
-Out of scope initially: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; model training; large multi-agent framework; microservices/Kubernetes; complex forecasts presented as certainty; mandatory vector database before semantic retrieval is needed.
+Remaining MVP gaps: package-based context assembly in Research Loop; general operator URL/document ingestion into the shared ingestion pipeline; and scheduled source collection. These are not represented as completed capabilities.
+
+Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; automatic opportunity status/score/ranking policy changes; autonomous acceptance of Learning Insights; model training; a large multi-agent framework; microservices/Kubernetes; and a mandatory vector database before retrieval needs justify it.
 
 ## 4. Functional requirements
 
@@ -37,96 +39,92 @@ Out of scope initially: unrestricted autonomous browsing; autonomous spending, p
 - F08 Opportunity engine: structure a business case and value-capture mechanism.
 - F09 Validation: track evidence, assumptions, unknowns, risks, and research tasks.
 - F10 Ranking: calculate transparent scores from explicit criteria.
-- F11 Research loop: execute bounded research tasks and update context.
+- F11 Research loop: execute bounded research tasks using reproducible context and persist reviewable findings.
 - F12 Opportunity feed: filter and sort opportunities.
-- F13 Opportunity detail: inspect evidence, economics, uncertainty, risks, history.
+- F13 Opportunity detail: inspect evidence, economics, uncertainty, risks, and history.
 - F14 Dashboard: show pipeline health and items requiring review.
-- F15 Experiments: record tests, outcomes, and lessons.
+- F15 Experiments: record operator-approved tests, actual outcomes, and lessons.
 
 ## 5. Opportunity definition
 
 An opportunity must state: the imbalance/problem; target participant; proposed value capture; mechanism; supporting evidence; assumptions; unknowns; economics with units/currency; risks; and the smallest useful validation step. Mechanisms may include brokerage, arbitrage, automation, resale, aggregation, substitution, productization, distribution, cost reduction, or other explicit mechanisms.
 
+A hypothesis is not a validated opportunity. Opportunity creation remains conservative and requires evidence-linked support plus an explicit economic mechanism. Unknown economics remain unknown rather than being fabricated.
+
 ## 6. Logical modules
 
-Source Registry; Ingestion; Document Pipeline; Signal Engine; Entity and Relationship Layer; generic Context Layer (DCL); Hypothesis Engine; Opportunity Engine; Validation Engine; Ranking Engine; Research Orchestrator; Experiment Tracker; AI Runtime. These are logical modules, not separate deployable services.
+Source Registry; Ingestion; Document Pipeline; Signal Engine; Entity and Relationship Layer; generic Context Layer; Context Package Assembly; Hypothesis Engine; Opportunity Engine; Validation Engine; Ranking Engine; Research Orchestrator; Experiment Tracker; Learning; AI Runtime. These are logical modules, not separate deployable services.
 
 ## 7. Explainable scoring
 
-Initial dimensions: evidence strength, demand intensity, value-capture potential, gross margin, time to first test, required capital, competitive intensity, execution complexity, legal/regulatory exposure, and key-assumption uncertainty. Store component scores, weights, rationale, and scoring version. Unknown values remain unknown; never invent them or silently treat them as zero.
+The current scoring implementation stores immutable operator-assessed snapshots across six dimensions with explicit coverage and unknown-value handling. Ranking deterministically orders eligible snapshots and does not change opportunity lifecycle state. Any future dimension/weight changes require an explicit, reviewed policy change; AI cannot change weights or scores.
 
 ## 8. Implementation phases and exit criteria
 
-### Phase 0 — Foundation
-Create application skeleton, strict TypeScript, lint/format/type-check/test scripts, validated environment config, local PostgreSQL via Docker Compose, API health endpoint, and CI. Exit: clean install, local startup, DB connectivity, health endpoint, passing baseline checks.
+### Phase 0 — Foundation (complete)
+Application skeleton, strict TypeScript, workspace, validated environment configuration, PostgreSQL migrations, API health endpoint, Docker Compose, and existing quality workflow.
 
-### Phase 1 — AI Runtime
-Define provider-neutral interfaces, structured output validation, first provider adapter, versioned prompt definitions, timeout/retry controls, execution logs, token usage, and optional cost estimation. Exit: provider call returns schema-validated structured output through a replaceable adapter boundary.
+### Phase 1 — Discovery and document processing (partially complete)
+Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. General operator URL/document intake and scheduled collection remain outstanding.
 
-### Phase 2 — Discovery
-Add source registry, manual URL/document submission, RSS/Atom connector, collection scheduling/status. Exit: source items are fetched and traceable.
+### Phase 2 — Signal, entity, and hypothesis detection (implemented v1/v2)
+Deterministic candidate signal extraction, evidence-linked organization mentions/relationships, and entity/category hypotheses requiring at least two distinct source documents. Extraction remains heuristic and does not prove causation or demand.
 
-### Phase 3 — Document Pipeline
-Normalize metadata/content, extract supported text, deduplicate by canonical URL/content hash, record processing state. Exit: documents are searchable and repeated ingestion creates no duplicates.
+### Phase 3 — Context Layer (foundation implemented)
+Generic context items, provenance, priority/confidence, lifecycle/validity, retrieval, task-specific Context Packages, and immutable snapshots are implemented. Integration of package assembly into Research Loop remains outstanding.
 
-### Phase 4 — Signal Engine
-Define signal taxonomy, extract candidate signals, validate evidence references, add review states. Exit: each signal links to inspectable source evidence.
+### Phase 4 — Opportunity and validation (implemented v1)
+Structured opportunities with conservative economic-mechanism gate and evidence snapshots; validation/research records for evidence, findings, unknowns, and conclusions.
 
-### Phase 5 — Context Layer
-Implement generic context items, relationships, provenance, versioning, retrieval, and package assembly. Exit: research can retrieve relevant context and persist reviewed findings.
+### Phase 5 — Scoring, ranking, feedback, and learning (implemented v1)
+Immutable operator score snapshots, deterministic ranking, append-only realized-outcome feedback, recurring Learning Insight candidates, and mandatory human review.
 
-### Phase 6 — Hypothesis Engine
-Generate hypotheses with mechanism, target, assumptions, evidence, and falsification criteria; detect duplicates/conflicts. Exit: operator can review and edit testable hypotheses.
+### Phase 6 — AI Runtime and bounded Research Loop (implemented v1/v2)
+Provider-neutral AI contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and one operator-triggered research cycle. Research Loop can use stored opportunity evidence, linked external documents fetched from operator-supplied URLs, and accepted Learning Insights. Findings remain unverified pending operator review. Full package-based context assembly remains the next integration task.
 
-### Phase 7 — Opportunity Engine
-Promote hypotheses into structured opportunities with business model, value capture, economics, risks, and unknowns. Exit: coherent traceable opportunity detail.
+### Phase 7 — Experiment Tracker and operator workflow (implemented v1)
+Draft → explicit operator approval → start → immutable result. Completion atomically appends linked Opportunity Feedback. The UI supports controlled editable templates and result capture. The application does not execute external experiments.
 
-### Phase 8 — Validation
-Generate research tasks for critical unknowns; attach evidence; mark claims supported, contradicted, or unresolved. Exit: visible validation state and prioritized unknowns.
+## 9. End-to-end capability and remaining gaps
 
-### Phase 9 — Ranking
-Implement deterministic component scoring and versioned breakdown. Exit: reproducible, comparable rankings.
+The implemented path supports source registration and RSS/Atom ingestion → provenance-linked documents → evidence-linked signals and hypotheses → conservative opportunity creation → validation/research → deterministic scoring/ranking → operator-approved experiment → immutable actual result → append-only feedback → reviewed Learning Insights.
 
-### Phase 10 — Bounded Research Loop
-Plan and execute permitted research tasks with budgets, iteration limits, timeouts, provenance-linked external source context, evidence-reference validation, and audit trail. AI findings remain unverified until operator review. Exit: a controlled cycle produces reviewable tasks/findings/unknowns and an advisory next action, while respecting autonomy boundaries.
-
-### Phase 11 — Experiments and Feedback
-Track operator-approved experiments and actual outcomes; feed lessons into context. Exit: experiment results update opportunity history and knowledge.
-
-## 9. End-to-end MVP acceptance
-
-Register an RSS source and submit a URL → ingest documents with provenance → normalize text → extract evidence-linked signal → store signal/context → generate falsifiable hypothesis → operator promotes it → validation tasks identify unknowns → evidence is added → deterministic score is calculated → dashboard shows evidence, uncertainty, risks, and next action.
+This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. The main integration gap is consistent, reproducible Context Package assembly for Research Loop. Collection scheduling and general manual URL/document ingestion are also incomplete.
 
 ## 10. Engineering rules
 
-Strict TypeScript; runtime validation at boundaries; domain logic independent of UI and provider SDKs; migrations for schema changes; idempotent ingestion; structured logs with run IDs; schema-validated AI output; no fabricated evidence; unit and integration tests; small reviewable changes; docs updated with behavior. No infrastructure without a concrete requirement.
+Strict TypeScript; runtime validation at boundaries; domain logic independent of UI and provider SDKs; migrations for schema changes; idempotent ingestion; structured logs with run IDs; schema-validated AI output; no fabricated evidence; unit and integration tests; small reviewable changes; docs updated with behavior. Do not add infrastructure without a concrete requirement. Do not create new CI workflows unless explicitly requested.
 
 ## 11. Definition of Done
 
-Implementation exists; types and runtime validation are present; relevant tests pass; failure paths are handled; provenance/auditability are preserved; documentation is updated; feature is verified in the running app or automated test.
+Implementation exists; types and runtime validation are present; relevant tests pass; failure paths are handled; provenance/auditability are preserved; documentation is updated; feature is verified in the running app or automated test. Changes are delivered through a focused pull request and are not merged without explicit operator confirmation.
 
-## 12. Current status
+## 12. Current status after PR #31
 
-- Phase 0 — Foundation: complete.
-- Discovery: RSS/Atom ingestion and document persistence are implemented; manual URL/document intake and scheduled collection remain outstanding.
-- Document Pipeline: secure article fetch, Readability extraction, normalization, metadata and retryable processing are implemented.
-- Signal Engine v1: deterministic candidate signals with source-document linkage and review state are implemented.
-- Entity & Relationship Layer v1: deterministic organization mentions and explicit relationships with evidence provenance are implemented.
-- Hypothesis Engine v1/v2: v1 generated category-level drafts; v2 groups signals by mentioned organization and signal category, requires at least two distinct source documents per entity/category, links hypotheses to entities and evidence, and explicitly frames entity association as a research lead rather than proof. This does not validate a market opportunity.
-- Context Layer v1 foundation is implemented: generic context items, provenance, priority/confidence, lifecycle, validity, tags, and review API.
-- Context Packages v1 is implemented: dynamic task-specific selection of active, valid context items and immutable snapshots with retrieval API.
-- Opportunity Engine v1 foundation is implemented: structured opportunity storage, evidence snapshots from hypothesis-linked signals, conservative generation gate, status lifecycle, and API endpoints. The gate intentionally skips generic hypotheses without an explicit economic mechanism.
-- Opportunity Validation v1 is implemented: bounded validation records with plans, outcomes, findings, evidence, budget, and timebox.
-- Opportunity Research v1 is implemented: one research record per opportunity with structured questions, findings, evidence, unknowns, and conclusion.
-- Opportunity Scoring v1 is implemented: immutable operator-assessed six-dimension snapshots with explicit coverage and unknown-value handling.
-- Opportunity Ranking v1 is implemented: deterministic read-time ordering using the latest eligible score snapshot; ranking is advisory and does not change lifecycle state.
-- Opportunity Feedback v1 is implemented: append-only operator-recorded outcomes, actual metrics, and lessons.
-- Opportunity Learning v1 is implemented: repeated success/failure factors across distinct opportunities, explicit human review, and append-only review history. Accepted insights are available as optional research context, not as automatic policy.
-- AI Runtime v1 is implemented with a provider-neutral adapter contract and initial Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token usage, and optional cost estimation.
-- Research Loop v1/v2 is implemented as one operator-triggered bounded cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights. Findings remain unverified pending operator review.
-- Experiment Tracker v1 is implemented: experiments are drafts until explicit operator approval, must be started after approval, and complete with one immutable result. Completion atomically appends linked Opportunity Feedback for the existing Learning pipeline. No experiment executes external actions or changes Opportunity status, scores, or ranking.
-- Operator Experiment Workflow v1 is implemented in the web interface: opportunity selection, editable controlled templates, explicit approval/start transitions, result capture, and read-only display of completed outcomes. No external experiment action is performed by the application.
+- Foundation: complete.
+- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection and general manual URL/document ingestion remain outstanding.
+- Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states are implemented. Global entity resolution is not implemented.
+- Hypothesis Engine v1/v2: recurring signal patterns are grouped by organization and category, with a minimum of two distinct source documents and linked evidence. These are research leads, not proof of causation, demand, or opportunity viability.
+- Context Layer: generic Context Items with provenance, priority/confidence, lifecycle/validity, Context Packages, retrieval, and immutable Snapshots are implemented.
+- Opportunity Engine: structured Opportunity records, conservative creation gate, evidence snapshots, and lifecycle API are implemented.
+- Validation/Research: structured questions, findings, evidence, unknowns, and conclusions are supported.
+- Scoring/Ranking: immutable operator score snapshots across six dimensions, explicit unknown handling, and deterministic ranking are implemented. Ranking does not change status.
+- Feedback/Learning: append-only actual outcomes and metrics; recurring Learning Insight candidates; human review and append-only review history. Accepted insights can be used as optional research context.
+- AI Runtime v1: provider-neutral contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token usage, and optional cost estimation.
+- Research Loop v1/v2: operator-triggered bounded cycle over opportunity evidence, linked external source documents, and accepted Learning Insights. External URLs must be supplied by the operator; findings remain unverified until reviewed.
+- Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
+- Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
+- Known integration gap: Context Packages are implemented but Research Loop does not yet use a unified package-based context assembly and snapshot reference for each run.
 
 ## 13. Next implementation step
 
-Verify Experiment Tracker v1 through CI and a database-backed lifecycle test. Then consider an operator-facing experiment review workflow and controlled experiment templates. Do not add autonomous spending, outreach, publishing, automatic opportunity status transitions, or score/ranking/weight recalibration. Keep Context Layer promotion and Learning Insight acceptance under operator control. Keep context infrastructure domain-agnostic and avoid adding a vector database until retrieval requirements justify it.
+Integrate Context Packages into Research Loop through one bounded, operator-triggered cycle. Assemble a task-specific package from eligible opportunity evidence/context and accepted Learning Insights, persist or reference its immutable snapshot in the research execution record, and pass only the bounded package content to the AI Runtime. Preserve source provenance and validate every evidence reference. Findings must remain unverified pending operator review.
+
+Acceptance criteria:
+- Research Loop uses a reproducible Context Package rather than assembling parallel ad hoc context lists.
+- Each run records the package/snapshot identity and relevant provenance.
+- Package selection is deterministic, bounded, and respects context lifecycle/validity and review state.
+- Accepted Learning Insights remain optional and only enter context under existing review rules.
+- AI cannot mutate opportunity status, scores, ranking weights, generation rules, or accept insights.
+- Unit and integration tests cover package selection, snapshot traceability, budget/size limits, and failure paths.
+- Existing CI checks pass; no new CI workflow is introduced.
