@@ -118,7 +118,6 @@ export class ContextPackageRepository {
     }
 
     const learningItems = [...input.acceptedLearningInsights]
-      .sort((a, b) => String(a.id).localeCompare(String(b.id)))
       .slice(0, 20)
       .map((item) => ({
         kind: 'accepted_learning_insight',
@@ -161,7 +160,7 @@ export class ContextPackageRepository {
       maxSerializedChars,
       actualSerializedChars: serializedChars,
       limits: { evidenceRecords: 30, acceptedLearningInsights: 20, activeContextItems: 25, excerptChars: 1200 },
-      ordering: 'stable_id_order_with_active_context_priority',
+      ordering: 'evidence_id_order_learning_relevance_order_context_priority',
       eligibility: { contextStatus: 'active', validAtBuildTime: true, learningInsightStatus: 'accepted' },
       included: {
         evidenceRecordIds: includedEvidenceIds,
