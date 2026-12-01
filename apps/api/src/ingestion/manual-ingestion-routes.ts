@@ -13,6 +13,8 @@ const uploadSchema = z.object({
   fileName: z.string().trim().min(1).max(255),
   mimeType: z.enum(['text/plain', 'text/markdown', 'text/x-markdown']),
   content: z.string().min(1).max(100_000),
+}).refine((input) => ['txt', 'md', 'markdown'].includes(input.fileName.toLowerCase().split('.').pop() ?? ''), {
+  message: 'UNSUPPORTED_DOCUMENT_TYPE', path: ['fileName'],
 });
 
 export function registerManualIngestionRoutes(
