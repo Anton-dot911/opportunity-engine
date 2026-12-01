@@ -225,7 +225,7 @@ export function App() {
         </div>
         <form className="source-form" onSubmit={handleSubmit}>
           <label>Назва джерела<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Наприклад, галузеві новини" required maxLength={160} /></label>
-          <label>Тип<select value={type} onChange={(event) => setType(event.target.value as SourceType)}>{sourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+          <label>Тип<select value={type} onChange={(event) => { const nextType = event.target.value as SourceType; setType(nextType); if (nextType !== 'rss' && nextType !== 'atom') setPollingIntervalSeconds(''); }}>{sourceTypes.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <label className="locator-field">URL / ідентифікатор<input value={locator} onChange={(event) => setLocator(event.target.value)} placeholder="https://example.com/feed.xml" required maxLength={2048} /></label>
           <label>Автоматичний збір<select value={pollingIntervalSeconds} onChange={(event) => setPollingIntervalSeconds(event.target.value)} disabled={!['rss', 'atom'].includes(type)}>{scheduleOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <button type="submit" disabled={saving || !health}>{saving ? 'Збереження…' : 'Додати джерело'}</button>
