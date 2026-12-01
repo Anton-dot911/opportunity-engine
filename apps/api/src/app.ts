@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { SourceRepository } from '@oe/database';
 import { env } from './config/env.js';
 import { registerIngestionRoutes } from './ingestion/routes.js';
+import { registerManualIngestionRoutes } from './ingestion/manual-ingestion-routes.js';
 import { registerDocumentProcessingRoutes } from './ingestion/document-processing-routes.js';
 import { registerSignalRoutes } from './signals/signal-routes.js';
 import { registerEntityRoutes } from './entities/entity-routes.js';
@@ -45,6 +46,7 @@ export function buildApp() {
     }
   });
   registerIngestionRoutes(app);
+  registerManualIngestionRoutes(app);
   registerDocumentProcessingRoutes(app);
   registerSignalRoutes(app);
   registerEntityRoutes(app);

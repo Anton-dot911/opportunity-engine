@@ -17,13 +17,14 @@ export type ExtractedSignal = {
 };
 
 export class SignalRepository {
-  async claimDocuments(limit = 10): Promise<SignalSourceDocument[]> {
+  async claimDocuments(limit = 10, documentId?: string): Promise<SignalSourceDocument[]> {
     const result = await pool.query(
       `WITH claimed AS (
          SELECT id FROM documents
          WHERE processing_status = 'processed'
            AND signal_processing_status IN ('pending', 'failed')
            AND content IS NOT NULL AND length(trim(content)) > 0
+           AND ($2::uuid IS NULL OR id = $2)
          ORDER BY processing_completed_at ASC NULLS FIRST
          LIMIT $1
          FOR UPDATE SKIP LOCKED
@@ -35,7 +36,7 @@ export class SignalRepository {
        FROM claimed
        WHERE d.id = claimed.id
        RETURNING d.id, d.title, d.content, d.published_at`,
-      [Math.max(1, Math.min(100, Math.floor(limit)))],
+      [Math.max(1, Math.min(100, Math.floor(limit))), documentId ?? null],
     );
     return result.rows as SignalSourceDocument[];
   }

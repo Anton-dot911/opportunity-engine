@@ -4,8 +4,8 @@ import { extractSignals } from './extract-signals.js';
 export class SignalEngineService {
   constructor(private readonly repository = new SignalRepository()) {}
 
-  async processPending(limit = 10) {
-    const documents = await this.repository.claimDocuments(limit);
+  async processPending(limit = 10, documentId?: string) {
+    const documents = await this.repository.claimDocuments(limit, documentId);
     let signalsCreated = 0;
     let documentsProcessed = 0;
     let failed = 0;

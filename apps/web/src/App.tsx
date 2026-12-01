@@ -17,7 +17,6 @@ const sourceTypes: { value: SourceType; label: string }[] = [
   { value: 'atom', label: 'Atom feed' },
   { value: 'url', label: 'Web page URL' },
   { value: 'api', label: 'API endpoint' },
-  { value: 'upload', label: 'File upload (reserved)' },
 ];
 
 export function App() {
@@ -30,6 +29,10 @@ export function App() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [ingestingId, setIngestingId] = useState<string | null>(null);
+  const [manualUrl, setManualUrl] = useState('');
+  const [manualName, setManualName] = useState('');
+  const [manualBusy, setManualBusy] = useState(false);
+  const [uploadBusy, setUploadBusy] = useState(false);
 
   const loadSources = useCallback(async () => {
     try {
@@ -83,6 +86,67 @@ export function App() {
     }
   }
 
+
+  async function handleManualUrl(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setManualBusy(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/ingestion/url', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: manualName || manualUrl, url: manualUrl }),
+      });
+      const result = (await response.json()) as { error?: string; reason?: string; duplicate?: boolean; documentId?: string };
+      if (!response.ok) throw new Error(result.reason ?? result.error ?? 'Не вдалося додати URL.');
+      const processResponse = await fetch('/api/documents/process', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 1, documentId: result.documentId }),
+      });
+      if (!processResponse.ok) throw new Error('URL зареєстровано, але обробку документів не вдалося запустити.');
+      const processed = (await processResponse.json()) as { processed?: number; failed?: number };
+      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 1, documentId: result.documentId }) });
+      const signals = signalResponse.ok ? (await signalResponse.json()) as { signalsCreated?: number } : {};
+      setMessage((result.duplicate ? 'URL вже був зареєстрований. ' : 'URL додано. ') + 'ID документа: ' + (result.documentId ?? '—') + '. Оброблено: ' + (processed.processed ?? 0) + ', сигналів-кандидатів: ' + (signals.signalsCreated ?? 0) + '.');
+      setManualUrl('');
+      setManualName('');
+      await loadSources();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Помилка додавання URL.');
+    } finally {
+      setManualBusy(false);
+    }
+  }
+
+  async function handleFileUpload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = form.elements.namedItem('documentFile') as HTMLInputElement | null;
+    const file = input?.files?.[0];
+    if (!file) return;
+    setUploadBusy(true);
+    setMessage('');
+    try {
+      const content = await file.text();
+      const response = await fetch('/api/ingestion/upload', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: file.name, fileName: file.name,
+          mimeType: file.type || (file.name.toLowerCase().endsWith('.md') ? 'text/markdown' : 'text/plain'),
+          content,
+        }),
+      });
+      const result = (await response.json()) as { error?: string; duplicate?: boolean; documentId?: string };
+      if (!response.ok) throw new Error(result.error ?? 'Не вдалося завантажити документ.');
+      const signalResponse = await fetch('/api/signals/extract', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }) });
+      const signals = signalResponse.ok ? (await signalResponse.json()) as { signalsCreated?: number } : {};
+      setMessage((result.duplicate ? 'Документ вже існує. ' : 'Документ збережено. ') + 'ID документа: ' + (result.documentId ?? '—') + '. Сигналів-кандидатів: ' + (signals.signalsCreated ?? 0) + '.');
+      form.reset();
+      await loadSources();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Помилка завантаження документа.');
+    } finally {
+      setUploadBusy(false);
+    }
+  }
 
   async function handleIngest(source: Source) {
     setIngestingId(source.id);
@@ -152,6 +216,23 @@ export function App() {
           <label className="locator-field">URL / ідентифікатор<input value={locator} onChange={(event) => setLocator(event.target.value)} placeholder="https://example.com/feed.xml" required maxLength={2048} /></label>
           <button type="submit" disabled={saving || !health}>{saving ? 'Збереження…' : 'Додати джерело'}</button>
         </form>
+        <div className="manual-ingestion">
+          <div className="manual-ingestion-heading">
+            <p className="eyebrow">MANUAL INTAKE</p>
+            <h3>Додати матеріал до спільного сховища</h3>
+            <p className="muted">URL обробляється через безпечне завантаження та Readability. Файли TXT/MD зберігаються як нормалізований текст.</p>
+          </div>
+          <form className="manual-url-form" onSubmit={handleManualUrl}>
+            <label>Назва (необов’язково)<input value={manualName} onChange={(event) => setManualName(event.target.value)} maxLength={160} placeholder="Назва матеріалу" /></label>
+            <label>URL сторінки<input type="url" required value={manualUrl} onChange={(event) => setManualUrl(event.target.value)} maxLength={2048} placeholder="https://example.com/article" /></label>
+            <button type="submit" disabled={!health || manualBusy}>{manualBusy ? 'Обробка…' : 'Додати URL'}</button>
+          </form>
+          <form className="manual-upload-form" onSubmit={handleFileUpload}>
+            <label>Документ (.txt або .md)<input name="documentFile" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" required /></label>
+            <button type="submit" disabled={!health || uploadBusy}>{uploadBusy ? 'Завантаження…' : 'Завантажити файл'}</button>
+            <span className="muted">Ліміт: 100 000 символів. PDF та інші формати поки не підтримуються.</span>
+          </form>
+        </div>
         {message && <p className="feedback" role="status">{message}</p>}
         <div className="source-list">
           {sources.length === 0 ? (

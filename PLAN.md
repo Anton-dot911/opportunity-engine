@@ -23,7 +23,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 Implemented: source registry; operator-triggered RSS/Atom ingestion; document normalization and deduplication; deterministic signal/entity extraction; evidence-linked hypotheses; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; immutable operator score snapshots; deterministic ranking; append-only feedback; human-reviewed Learning Insights; provider-neutral AI Runtime v1 with an Anthropic adapter; bounded operator-triggered Research Loop v1/v2; and an operator-approved Experiment Tracker with an operator-facing workflow, immutable results, and feedback linkage.
 
-Remaining MVP gaps: general operator URL/document ingestion into the shared ingestion pipeline and scheduled source collection. These are not represented as completed capabilities.
+Remaining MVP gap: scheduled source collection. These are not represented as completed capabilities.
 
 Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; automatic opportunity status/score/ranking policy changes; autonomous acceptance of Learning Insights; model training; a large multi-agent framework; microservices/Kubernetes; and a mandatory vector database before retrieval needs justify it.
 
@@ -65,7 +65,7 @@ The current scoring implementation stores immutable operator-assessed snapshots 
 Application skeleton, strict TypeScript, workspace, validated environment configuration, PostgreSQL migrations, API health endpoint, Docker Compose, and existing quality workflow.
 
 ### Phase 1 — Discovery and document processing (partially complete)
-Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. General operator URL/document intake and scheduled collection remain outstanding.
+Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. Manual URL intake and TXT/Markdown uploads are implemented; scheduled collection remains outstanding.
 
 ### Phase 2 — Signal, entity, and hypothesis detection (implemented v1/v2)
 Deterministic candidate signal extraction, evidence-linked organization mentions/relationships, and entity/category hypotheses requiring at least two distinct source documents. Extraction remains heuristic and does not prove causation or demand.
@@ -89,7 +89,7 @@ Draft → explicit operator approval → start → immutable result. Completion 
 
 The implemented path supports source registration and RSS/Atom ingestion → provenance-linked documents → evidence-linked signals and hypotheses → conservative opportunity creation → validation/research → deterministic scoring/ranking → operator-approved experiment → immutable actual result → append-only feedback → reviewed Learning Insights.
 
-This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. General manual URL/document ingestion and scheduled source collection remain incomplete.
+This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. Scheduled source collection remains incomplete.
 
 ## 10. Engineering rules
 
@@ -99,10 +99,10 @@ Strict TypeScript; runtime validation at boundaries; domain logic independent of
 
 Implementation exists; types and runtime validation are present; relevant tests pass; failure paths are handled; provenance/auditability are preserved; documentation is updated; feature is verified in the running app or automated test. Changes are delivered through a focused pull request and are not merged without explicit operator confirmation.
 
-## 12. Current status after PR #31
+## 12. Current status after PR #34
 
 - Foundation: complete.
-- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection and general manual URL/document ingestion remain outstanding.
+- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection remains outstanding.
 - Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states are implemented. Global entity resolution is not implemented.
 - Hypothesis Engine v1/v2: recurring signal patterns are grouped by organization and category, with a minimum of two distinct source documents and linked evidence. These are research leads, not proof of causation, demand, or opportunity viability.
 - Context Layer: generic Context Items with provenance, priority/confidence, lifecycle/validity, Context Packages, retrieval, and immutable Snapshots are implemented.
@@ -115,15 +115,8 @@ Implementation exists; types and runtime validation are present; relevant tests 
 - Experiment Tracker v1: operator-approved lifecycle, immutable result, and atomic append-only feedback linkage.
 - Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start, result capture, and completed-result display.
 - Context Package integration: Research Loop creates a bounded immutable package snapshot for each run and persists its identity and selection metadata.
+- Manual URL/document ingestion: operator URLs enter the existing secure article-processing pipeline; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance. Processed documents can be linked to opportunity research and included in subsequent Research Loop Context Packages.
 
 ## 13. Next implementation step
 
-Implement general operator URL/document ingestion through the shared ingestion and document-processing pipeline. Reuse the existing safe HTTP fetching, normalization, deduplication, and provenance mechanisms rather than creating a parallel research-only ingestion path.
-
-Acceptance criteria:
-- Operator-supplied URLs and supported document types enter the shared document pipeline.
-- Persisted documents retain source URL, canonical URL, content hash, fetch metadata, and processing state.
-- Repeated submissions are idempotent and deduplicate correctly.
-- Ingested documents can be linked to signals, opportunity evidence, and Research Loop packages.
-- Input validation, file/type/size limits, SSRF protections, and failure states are tested.
-- Existing quality checks pass; no new CI workflow is introduced.
+Implement bounded scheduled collection for enabled registered sources, with observable run history, safe retry behavior, and idempotent persistence. Reuse the existing ingestion service and do not introduce new CI workflows.

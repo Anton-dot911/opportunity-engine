@@ -4,8 +4,8 @@ import { extractArticle, fetchArticleHtml } from '@oe/connectors';
 export class DocumentProcessingService {
   constructor(private readonly documents = new DocumentProcessingRepository()) {}
 
-  async processPending(limit = 10) {
-    const batch = await this.documents.claimPending(limit);
+  async processPending(limit = 10, documentId?: string) {
+    const batch = await this.documents.claimPending(limit, documentId);
     let processed = 0;
     let failed = 0;
 
