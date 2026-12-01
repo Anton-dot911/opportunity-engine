@@ -75,7 +75,7 @@ export class ContextPackageRepository {
       return true;
     };
     const compactValue = (value: unknown, maxChars = 1200) =>
-      typeof value === 'string' ? value.slice(0, maxChars) : JSON.stringify(value).slice(0, maxChars);
+      typeof value === 'string' ? value.slice(0, maxChars) : (JSON.stringify(value) ?? String(value)).slice(0, maxChars);
 
     const opportunity = Object.fromEntries(
       ['id', 'title', 'problem', 'target_segment', 'value_capture_mechanism', 'proposed_solution',
