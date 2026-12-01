@@ -96,7 +96,7 @@ export function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: manualName || manualUrl, url: manualUrl }),
       });
-      const result = (await response.json()) as { error?: string; duplicate?: boolean; documentId?: string };
+      const result = (await response.json()) as { error?: string; reason?: string; duplicate?: boolean; documentId?: string };
       if (!response.ok) throw new Error(result.reason ?? result.error ?? 'Не вдалося додати URL.');
       const processResponse = await fetch('/api/documents/process', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ limit: 10 }),
