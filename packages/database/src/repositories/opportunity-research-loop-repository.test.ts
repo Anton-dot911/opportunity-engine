@@ -50,4 +50,17 @@ describe('OpportunityResearchLoopRepository external evidence context', () => {
     await expect(new OpportunityResearchLoopRepository().loadInput('missing')).resolves.toBeNull();
     expect(db.query).toHaveBeenCalledTimes(1);
   });
+
+  it('persists the immutable context package reference and exact input snapshot on a running execution', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{ id: 'run-1', context_package_id: 'package-1' }] });
+    const inputSnapshot = { contextPackageId: 'package-1', iteration: 1 };
+    const result = await new OpportunityResearchLoopRepository().attachContextPackage({
+      runId: 'ai-run-1',
+      contextPackageId: 'package-1',
+      inputSnapshot,
+    });
+    expect(result).toEqual({ id: 'run-1', context_package_id: 'package-1' });
+    expect(db.query.mock.calls[0][0]).toContain('context_package_id = $2');
+    expect(db.query.mock.calls[0][1]).toEqual(['ai-run-1', 'package-1', JSON.stringify(inputSnapshot)]);
+  });
 });
