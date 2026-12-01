@@ -4,7 +4,7 @@ export class SourceScheduler {
  private timer: ReturnType<typeof setInterval> | null = null;
  private running = false;
  constructor(private readonly sources = new SourceRepository(), private readonly ingestion = new IngestionService(), private readonly intervalMs = 30_000, private readonly batchSize = 5) {}
- start(): void { if (this.timer) return; void this.runOnce(); this.timer = setInterval(() => void this.runOnce(), this.intervalMs); this.timer.unref?.(); }
+ start(): void { if (this.timer) return; void this.runOnce().catch(() => undefined); this.timer = setInterval(() => void this.runOnce().catch(() => undefined), this.intervalMs); this.timer.unref?.(); }
  stop(): void { if (this.timer) clearInterval(this.timer); this.timer = null; }
  async runOnce(): Promise<{claimed:number;succeeded:number;failed:number}> {
   if (this.running) return {claimed:0,succeeded:0,failed:0}; this.running=true; let succeeded=0; let failed=0;
