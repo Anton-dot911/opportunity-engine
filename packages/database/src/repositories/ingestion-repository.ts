@@ -2,14 +2,54 @@ import { pool } from '../pool.js';
 
 export type IngestionRunStatus = 'running' | 'succeeded' | 'failed';
 
+export type IngestionRunRecord = {
+  id: string;
+  sourceId: string;
+  status: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  itemsSeen: number;
+  itemsCreated: number;
+  errorSummary: string | null;
+  metadata: Record<string, unknown>;
+};
+
 export class IngestionRepository {
-  async createRun(sourceId: string): Promise<string> {
+  async createRun(
+    sourceId: string,
+    trigger: 'manual' | 'scheduled' = 'manual',
+  ): Promise<string> {
     const result = await pool.query(
-      `INSERT INTO ingestion_runs (source_id, status, started_at)
-       VALUES ($1, 'running', now()) RETURNING id`,
-      [sourceId],
+      `INSERT INTO ingestion_runs (source_id, status, started_at, metadata)
+       VALUES ($1, 'running', now(), $2::jsonb)
+       RETURNING id`,
+      [sourceId, JSON.stringify({ trigger })],
     );
     return result.rows[0].id as string;
+  }
+
+  async listRuns(sourceId: string, limit = 20): Promise<IngestionRunRecord[]> {
+    const result = await pool.query(
+      `SELECT id, source_id, status, started_at, finished_at, items_seen,
+              items_created, error_summary, metadata
+       FROM ingestion_runs
+       WHERE source_id = $1
+       ORDER BY created_at DESC
+       LIMIT $2`,
+      [sourceId, Math.max(1, Math.min(limit, 50))],
+    );
+
+    return result.rows.map((row) => ({
+      id: row.id as string,
+      sourceId: row.source_id as string,
+      status: row.status as string,
+      startedAt: row.started_at ? (row.started_at as Date).toISOString() : null,
+      finishedAt: row.finished_at ? (row.finished_at as Date).toISOString() : null,
+      itemsSeen: row.items_seen as number,
+      itemsCreated: row.items_created as number,
+      errorSummary: row.error_summary as string | null,
+      metadata: row.metadata as Record<string, unknown>,
+    }));
   }
 
   async saveDocument(input: {
@@ -50,8 +90,12 @@ export class IngestionRepository {
   }): Promise<void> {
     await pool.query(
       `UPDATE ingestion_runs
-       SET status = $2, finished_at = now(), items_seen = $3,
-           items_created = $4, error_summary = $5, metadata = $6::jsonb
+       SET status = $2,
+           finished_at = now(),
+           items_seen = $3,
+           items_created = $4,
+           error_summary = $5,
+           metadata = metadata || $6::jsonb
        WHERE id = $1`,
       [
         input.runId,

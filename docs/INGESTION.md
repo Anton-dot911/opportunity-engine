@@ -2,6 +2,10 @@
 
 ## RSS / Atom collection
 
+Automatic collection is opt-in when registering a feed by setting pollingIntervalSeconds (minimum 300 seconds; UI presets are 900, 3600, 21600, and 86400). Only enabled RSS/Atom sources with a non-null interval are scheduled. The API checks for due sources every 30 seconds and claims at most five per tick. PostgreSQL row locks with SKIP LOCKED prevent multiple API instances from claiming the same source.
+
+Each run is stored in ingestion_runs; metadata includes trigger: manual or scheduled. Recent history is available through GET /api/sources/:id/runs?limit=20 (maximum 50). On success, the next poll follows the configured interval. On failure, retries use capped exponential backoff: 5, 10, 20, 40, then 60 minutes. A successful run resets the failure counter. Existing URL/content-hash uniqueness keeps repeated polls idempotent.
+
 The operator registers a source and manually triggers collection with:
 
 `POST /api/sources/:id/ingest`

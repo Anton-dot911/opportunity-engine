@@ -23,7 +23,7 @@ Core loop: Collect → Normalize → Detect → Context → Hypothesize → Vali
 
 Implemented: source registry; operator-triggered RSS/Atom ingestion; document normalization and deduplication; deterministic signal/entity extraction; evidence-linked hypotheses; generic Context Layer and immutable Context Packages; structured opportunities; validation and research records; immutable operator score snapshots; deterministic ranking; append-only feedback; human-reviewed Learning Insights; provider-neutral AI Runtime v1 with an Anthropic adapter; bounded operator-triggered Research Loop v1/v2; and an operator-approved Experiment Tracker with an operator-facing workflow, immutable results, and feedback linkage.
 
-Remaining MVP gap: scheduled source collection. These are not represented as completed capabilities.
+Scheduled source collection is implemented: enabled RSS/Atom sources can opt into bounded polling with run history and capped retry backoff.
 
 Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, payments, outreach, or publishing; automatic opportunity status/score/ranking policy changes; autonomous acceptance of Learning Insights; model training; a large multi-agent framework; microservices/Kubernetes; and a mandatory vector database before retrieval needs justify it.
 
@@ -64,8 +64,8 @@ The current scoring implementation stores immutable operator-assessed snapshots 
 ### Phase 0 — Foundation (complete)
 Application skeleton, strict TypeScript, workspace, validated environment configuration, PostgreSQL migrations, API health endpoint, Docker Compose, and existing quality workflow.
 
-### Phase 1 — Discovery and document processing (partially complete)
-Source registry, operator-triggered RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, and provenance are implemented. Manual URL intake and TXT/Markdown uploads are implemented; scheduled collection remains outstanding.
+### Phase 1 — Discovery and document processing (complete)
+Source registry, operator-triggered and scheduled RSS/Atom collection, normalization, deduplication, secure article fetching/extraction, provenance, manual URL intake, and TXT/Markdown uploads are implemented.
 
 ### Phase 2 — Signal, entity, and hypothesis detection (implemented v1/v2)
 Deterministic candidate signal extraction, evidence-linked organization mentions/relationships, and entity/category hypotheses requiring at least two distinct source documents. Extraction remains heuristic and does not prove causation or demand.
@@ -89,7 +89,7 @@ Draft → explicit operator approval → start → immutable result. Completion 
 
 The implemented path supports source registration and RSS/Atom ingestion → provenance-linked documents → evidence-linked signals and hypotheses → conservative opportunity creation → validation/research → deterministic scoring/ranking → operator-approved experiment → immutable actual result → append-only feedback → reviewed Learning Insights.
 
-This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. Scheduled source collection remains incomplete.
+This is a working set of connected capabilities, not yet a fully automated continuous discovery loop. Scheduled source collection is implemented with opt-in intervals, bounded database-safe claims, run history, idempotent writes, and capped exponential backoff.
 
 ## 10. Engineering rules
 
@@ -102,7 +102,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 ## 12. Current status after PR #34
 
 - Foundation: complete.
-- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, and document persistence are implemented. Scheduled collection remains outstanding.
+- Discovery: RSS/Atom ingestion, feed-entry normalization, deduplication, secure article fetch/extraction, manual URL/document intake, and scheduled collection with bounded retries are implemented.
 - Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states are implemented. Global entity resolution is not implemented.
 - Hypothesis Engine v1/v2: recurring signal patterns are grouped by organization and category, with a minimum of two distinct source documents and linked evidence. These are research leads, not proof of causation, demand, or opportunity viability.
 - Context Layer: generic Context Items with provenance, priority/confidence, lifecycle/validity, Context Packages, retrieval, and immutable Snapshots are implemented.
@@ -119,4 +119,4 @@ Implementation exists; types and runtime validation are present; relevant tests 
 
 ## 13. Next implementation step
 
-Implement bounded scheduled collection for enabled registered sources, with observable run history, safe retry behavior, and idempotent persistence. Reuse the existing ingestion service and do not introduce new CI workflows.
+Evaluate Learning Insights against verified experiment outcomes. Expose sample size, outcome basis, uncertainty, and review history without automatic policy changes.

@@ -8,7 +8,7 @@ export class IngestionService {
     private readonly ingestion = new IngestionRepository(),
   ) {}
 
-  async ingestSource(sourceId: string) {
+  async ingestSource(sourceId: string, options: { trigger?: 'manual' | 'scheduled' } = {}) {
     const source = await this.sources.getById(sourceId);
     if (!source) return { kind: 'not_found' as const };
     if (!source.enabled) return { kind: 'disabled' as const };
@@ -16,16 +16,23 @@ export class IngestionService {
       return { kind: 'unsupported_source' as const };
     }
 
-    const runId = await this.ingestion.createRun(source.id);
+    const runId = await this.ingestion.createRun(source.id, options.trigger ?? 'manual');
     let itemsSeen = 0;
     let itemsCreated = 0;
+
     try {
       const feed = await fetchFeed(source.locator);
       itemsSeen = feed.items.length;
+
       for (const item of feed.items) {
         const contentHash = createHash('sha256')
-          .update([item.title ?? '', item.content ?? '', item.publishedAt?.toISOString() ?? ''].join('\n'))
+          .update(
+            [item.title ?? '', item.content ?? '', item.publishedAt?.toISOString() ?? ''].join(
+              '\n',
+            ),
+          )
           .digest('hex');
+
         const created = await this.ingestion.saveDocument({
           sourceId: source.id,
           canonicalUrl: item.url,
@@ -37,6 +44,7 @@ export class IngestionService {
         });
         if (created) itemsCreated += 1;
       }
+
       await this.ingestion.finishRun({
         runId,
         status: 'succeeded',
@@ -44,9 +52,12 @@ export class IngestionService {
         itemsCreated,
         metadata: { feedFormat: feed.format, finalUrl: feed.finalUrl },
       });
+
       return { kind: 'success' as const, runId, itemsSeen, itemsCreated };
     } catch (error) {
-      const errorSummary = error instanceof Error ? error.message.slice(0, 500) : 'INGESTION_FAILED';
+      const errorSummary =
+        error instanceof Error ? error.message.slice(0, 500) : 'INGESTION_FAILED';
+
       await this.ingestion.finishRun({
         runId,
         status: 'failed',
@@ -54,6 +65,7 @@ export class IngestionService {
         itemsCreated,
         errorSummary,
       });
+
       return { kind: 'failed' as const, runId, itemsSeen, itemsCreated, error: errorSummary };
     }
   }
