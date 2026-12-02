@@ -20,15 +20,50 @@ type LearningInsight = {
   evidenceStrength: { band: string; supportCount: number; independentOpportunityCount: number; basis: string };
 };
 type Review = { id: string; previous_status: string; new_status: string; reviewed_by: string | null; reviewed_at: string };
+type EvidenceRecord = {
+  experiment_result_id: string;
+  outcome: 'confirmed' | 'not_confirmed' | 'inconclusive';
+  actual_metrics: unknown[];
+  success_factors: string[];
+  failure_factors: string[];
+  findings: string | null;
+  evidence: unknown[];
+  recorded_by: string | null;
+  occurred_at: string | null;
+  result_recorded_at: string;
+  experiment_id: string;
+  experiment_title: string;
+  experiment_hypothesis: string;
+  experiment_method: string;
+  success_criteria: string;
+  timebox_days: number;
+  budget_estimate: string | number | null;
+  currency: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  opportunity_id: string;
+  opportunity_title: string;
+  opportunity_status: string;
+};
 type Analysis = { classified: LearningInsight[]; limitations: string[] };
 
 const statusLabels: Record<string, string> = { pending: 'Очікує перевірки', accepted: 'Прийнято', rejected: 'Відхилено' };
 const uncertaintyLabels: Record<string, string> = { high: 'Висока', moderate: 'Помірна', lower: 'Нижча', not_estimable: 'Не оцінюється' };
+const outcomeLabels: Record<string, string> = { confirmed: 'Підтверджено', not_confirmed: 'Не підтверджено', inconclusive: 'Непереконливо' };
+
+function prettyEvidence(value: unknown): string {
+  if (typeof value === 'string') return value;
+  try { return JSON.stringify(value, null, 2); } catch { return String(value); }
+}
 
 export function LearningWorkspace() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [reviews, setReviews] = useState<Record<string, Review[]>>({});
+  const [evidenceByInsight, setEvidenceByInsight] = useState<Record<string, EvidenceRecord[]>>({});
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedPanel, setExpandedPanel] = useState<'reviews' | 'evidence' | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -61,7 +96,7 @@ export function LearningWorkspace() {
       });
       if (!response.ok) throw new Error('Не вдалося зберегти рішення оператора.');
       await load();
-      if (expandedId === insightId) await loadReviews(insightId);
+      if (expandedId === insightId && expandedPanel === 'reviews') await loadReviews(insightId);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Помилка перевірки.');
     } finally { setBusy(false); }
@@ -78,10 +113,27 @@ export function LearningWorkspace() {
     }
   }
 
-  function toggleReviews(insightId: string) {
-    if (expandedId === insightId) { setExpandedId(null); return; }
+  async function loadEvidence(insightId: string) {
+    try {
+      const response = await fetch('/api/learning/insights/' + insightId + '/evidence');
+      if (!response.ok) throw new Error('Не вдалося завантажити джерела інсайту.');
+      const entries = await response.json() as EvidenceRecord[];
+      setEvidenceByInsight((current) => ({ ...current, [insightId]: entries }));
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Помилка завантаження доказів.');
+    }
+  }
+
+  function togglePanel(insightId: string, panel: 'reviews' | 'evidence') {
+    if (expandedId === insightId && expandedPanel === panel) {
+      setExpandedId(null);
+      setExpandedPanel(null);
+      return;
+    }
     setExpandedId(insightId);
-    void loadReviews(insightId);
+    setExpandedPanel(panel);
+    if (panel === 'reviews') void loadReviews(insightId);
+    else void loadEvidence(insightId);
   }
 
   return (
@@ -113,9 +165,35 @@ export function LearningWorkspace() {
             <div className="learning-actions">
               <button type="button" onClick={() => void review(item.insightId, 'accepted')} disabled={busy || item.status === 'accepted'}>Прийняти</button>
               <button type="button" className="secondary" onClick={() => void review(item.insightId, 'rejected')} disabled={busy || item.status === 'rejected'}>Відхилити</button>
-              <button type="button" className="secondary" onClick={() => toggleReviews(item.insightId)}>Історія перевірок</button>
+              <button type="button" className="secondary" onClick={() => togglePanel(item.insightId, 'evidence')}>Докази та експерименти</button>
+              <button type="button" className="secondary" onClick={() => togglePanel(item.insightId, 'reviews')}>Історія перевірок</button>
             </div>
-            {expandedId === item.insightId && <div className="learning-reviews"><strong>Історія рішень</strong>{(reviews[item.insightId] ?? []).length === 0 ? <span>Історія відсутня.</span> : (reviews[item.insightId] ?? []).map((entry) => <span key={entry.id}>{statusLabels[entry.previous_status] ?? entry.previous_status} → {statusLabels[entry.new_status] ?? entry.new_status} · {new Date(entry.reviewed_at).toLocaleString()}</span>)}</div>}
+            {expandedId === item.insightId && expandedPanel === 'reviews' && <div className="learning-reviews"><strong>Історія рішень</strong>{(reviews[item.insightId] ?? []).length === 0 ? <span>Історія відсутня.</span> : (reviews[item.insightId] ?? []).map((entry) => <span key={entry.id}>{statusLabels[entry.previous_status] ?? entry.previous_status} → {statusLabels[entry.new_status] ?? entry.new_status} · {new Date(entry.reviewed_at).toLocaleString()}</span>)}</div>}
+            {expandedId === item.insightId && expandedPanel === 'evidence' && (
+              <div className="learning-evidence">
+                <strong>Першоджерела інсайту</strong>
+                {(evidenceByInsight[item.insightId] ?? []).length === 0
+                  ? <span>Пов’язаних результатів експериментів не знайдено.</span>
+                  : (evidenceByInsight[item.insightId] ?? []).map((record) => (
+                    <article className="learning-evidence-record" key={record.experiment_result_id}>
+                      <div className="learning-evidence-heading">
+                        <div><span className="learning-kind">МОЖЛИВІСТЬ · {record.opportunity_status}</span><h4>{record.opportunity_title}</h4><p>{record.experiment_title}</p></div>
+                        <span className={'experiment-status ' + record.outcome}>{outcomeLabels[record.outcome]}</span>
+                      </div>
+                      <p><strong>Гіпотеза:</strong> {record.experiment_hypothesis}</p>
+                      <p><strong>Метод:</strong> {record.experiment_method}</p>
+                      <p><strong>Критерій успіху:</strong> {record.success_criteria}</p>
+                      <p><strong>Зафіксовано:</strong> {record.recorded_by ?? 'оператор не вказаний'} · {new Date(record.result_recorded_at).toLocaleString()}</p>
+                      {record.findings && <p><strong>Фактичні висновки:</strong> {record.findings}</p>}
+                      <p><strong>Фактори успіху:</strong> {record.success_factors?.length ? record.success_factors.join('; ') : 'не зазначено'}</p>
+                      <p><strong>Фактори невдачі:</strong> {record.failure_factors?.length ? record.failure_factors.join('; ') : 'не зазначено'}</p>
+                      {record.actual_metrics?.length > 0 && <details><summary>Фактичні метрики</summary><pre>{prettyEvidence(record.actual_metrics)}</pre></details>}
+                      {record.evidence?.length > 0 && <details><summary>Докази та посилання</summary><pre>{prettyEvidence(record.evidence)}</pre></details>}
+                      <span className="learning-evidence-meta">Experiment ID: {record.experiment_id} · Result ID: {record.experiment_result_id}</span>
+                    </article>
+                  ))}
+              </div>
+            )}
           </article>
         ))}</div>}
       <div className="learning-limitations"><strong>Обмеження оцінки</strong>{(analysis?.limitations ?? []).map((limitation) => <span key={limitation}>{limitation}</span>)}</div>
