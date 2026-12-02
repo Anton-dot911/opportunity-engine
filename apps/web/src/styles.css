@@ -114,3 +114,30 @@ footer { padding: 30px 0; color: #617089; font-size: 11px; }
 @media (max-width: 700px) {
   .manual-url-form, .manual-upload-form { grid-template-columns: 1fr; }
 }
+
+.learning-workspace .section-heading button, .learning-actions button {
+  min-height: 38px; padding: 0 13px; border: 0; border-radius: 7px;
+  background: #8ee3bd; color: #10251e; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.learning-workspace .section-heading button:disabled, .learning-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.learning-intro { max-width: 780px; line-height: 1.6; }
+.learning-list { display: grid; gap: 12px; margin-top: 18px; }
+.learning-card { padding: 18px; border: 1px solid #2a384e; border-radius: 9px; background: #101b2b; }
+.learning-card-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.learning-kind { color: #8ee3bd; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.learning-card h3 { margin: 7px 0 0; font-size: 15px; }
+.learning-metrics { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; color: #9eabc0; font-size: 11px; }
+.learning-metrics strong { color: #e8edf5; font-size: 14px; }
+.learning-copy, .learning-note { color: #9eabc0; font-size: 11px; line-height: 1.55; }
+.learning-note { padding: 10px; border-radius: 6px; background: #18283d; }
+.learning-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.learning-actions button.secondary { border: 1px solid #40516a; background: transparent; color: #c5d0df; }
+.learning-reviews, .learning-limitations { display: grid; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #29384d; color: #9eabc0; font-size: 11px; line-height: 1.5; }
+.learning-reviews strong, .learning-limitations strong { color: #dce6f2; }
+.learning-limitations { margin-top: 18px; }
+@media (max-width: 700px) {
+  .learning-card { padding: 15px; }
+  .learning-card-heading { flex-direction: column; }
+  .learning-workspace .section-heading { align-items: flex-start; flex-direction: column; }
+  .learning-workspace .section-heading button { width: 100%; }
+}

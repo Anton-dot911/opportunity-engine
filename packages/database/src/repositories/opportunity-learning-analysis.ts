@@ -5,6 +5,7 @@ export type LearningInsight = {
   support_count: number;
   opportunity_count: number;
   feedback_ids: string[];
+  experiment_result_ids: string[];
   outcome_counts: Record<string, number>;
   status: 'pending' | 'accepted' | 'rejected';
 };
@@ -41,9 +42,24 @@ export function calculateLearningEvidenceStrength(supportCount: number, opportun
     band,
     supportCount: support,
     independentOpportunityCount: independentOpportunities,
-    // This is a descriptive heuristic, not a statistical confidence estimate.
-    basis: 'recurrence_and_distinct_opportunity_count',
+    basis: 'completed_experiment_result_recurrence',
   } as const;
+}
+
+export function calculateWilsonInterval(successes: number, trials: number) {
+  if (trials <= 0) return null;
+  const n = trials;
+  const p = Math.min(1, Math.max(0, successes)) / n;
+  const z = 1.96;
+  const denominator = 1 + (z * z) / n;
+  const center = (p + (z * z) / (2 * n)) / denominator;
+  const margin = (z * Math.sqrt((p * (1 - p) / n) + (z * z / (4 * n * n)))) / denominator;
+  return {
+    lower: Number(Math.max(0, center - margin).toFixed(4)),
+    upper: Number(Math.min(1, center + margin).toFixed(4)),
+    confidenceLevel: 0.95 as const,
+    method: 'wilson_score_interval' as const,
+  };
 }
 
 function normalize(statement: string): string {
@@ -53,31 +69,47 @@ function normalize(statement: string): string {
 export function analyzeLearningInsights(insights: LearningInsight[]) {
   const classified = insights.map((insight) => {
     const counts = insight.outcome_counts ?? {};
-    const achieved = counts.achieved ?? 0;
-    const partiallyAchieved = counts.partially_achieved ?? 0;
-    const notAchieved = counts.not_achieved ?? 0;
-    const unknown = counts.unknown ?? 0;
-    const total = achieved + partiallyAchieved + notAchieved + unknown;
-    const positive = achieved + partiallyAchieved;
-    const outcomeProfile = {
-      achieved,
-      partiallyAchieved,
-      notAchieved,
-      unknown,
-      total,
-      positiveRate: total > 0 ? Number((positive / total).toFixed(4)) : null,
-    };
+    const confirmed = counts.confirmed ?? 0;
+    const notConfirmed = counts.not_confirmed ?? 0;
+    const inconclusive = counts.inconclusive ?? 0;
+    const sampleSize = (insight.experiment_result_ids ?? []).length;
+    const evaluableSampleSize = confirmed + notConfirmed;
+    const confirmedRate = evaluableSampleSize > 0
+      ? Number((confirmed / evaluableSampleSize).toFixed(4))
+      : null;
+    const interval = calculateWilsonInterval(confirmed, evaluableSampleSize);
     const evidenceStrength = calculateLearningEvidenceStrength(
       insight.support_count,
       insight.opportunity_count,
     );
+    const outcomeBasis = sampleSize > 0
+      ? 'completed_operator_recorded_experiment_results'
+      : 'no_eligible_experiment_result_provenance';
+    const uncertaintyLabel = interval === null
+      ? 'not_estimable'
+      : evaluableSampleSize < 10 || interval.upper - interval.lower > 0.5
+        ? 'high'
+        : interval.upper - interval.lower > 0.25
+          ? 'moderate'
+          : 'lower';
+
     return {
       insightId: insight.id,
       kind: insight.kind,
       statement: insight.statement,
       category: classifyLearningFactor(insight.statement),
       status: insight.status,
-      outcomeProfile,
+      evaluation: {
+        sampleSize,
+        opportunityCount: insight.opportunity_count,
+        evaluableSampleSize,
+        inconclusiveCount: inconclusive,
+        outcomeCounts: { confirmed, notConfirmed, inconclusive },
+        confirmedRate,
+        wilson95: interval,
+        uncertaintyLabel,
+        outcomeBasis,
+      },
       evidenceStrength,
     };
   });
@@ -105,13 +137,13 @@ export function analyzeLearningInsights(insights: LearningInsight[]) {
   const recommendations = classified.map((item) => {
     const hasContradiction = contradictions.some((entry) =>
       entry.successInsightId === item.insightId || entry.failureInsightId === item.insightId);
-    const mixedOutcomes = item.outcomeProfile.positiveRate !== null
-      && item.outcomeProfile.positiveRate > 0
-      && item.outcomeProfile.positiveRate < 1;
+    const mixedOutcomes = item.evaluation.confirmedRate !== null
+      && item.evaluation.confirmedRate > 0
+      && item.evaluation.confirmedRate < 1;
     const action = hasContradiction
       ? 'review_conflicting_feedback'
-      : item.evidenceStrength.band === 'limited'
-        ? 'collect_more_independent_feedback'
+      : item.evaluation.sampleSize < 3
+        ? 'collect_more_experiment_results'
         : mixedOutcomes
           ? 'inspect_outcome_variation'
           : 'retain_as_observed_pattern';
@@ -119,24 +151,26 @@ export function analyzeLearningInsights(insights: LearningInsight[]) {
       insightId: item.insightId,
       action,
       rationale: hasContradiction
-        ? 'The same normalized factor appears in both success and failure feedback.'
-        : item.evidenceStrength.band === 'limited'
-          ? 'The recurrence base is small; gather more feedback from distinct opportunities.'
+        ? 'The same normalized factor appears in both success and failure experiment feedback.'
+        : item.evaluation.sampleSize < 3
+          ? 'The completed-experiment sample is small; gather results from more distinct opportunities.'
           : mixedOutcomes
-            ? 'Recorded outcomes are mixed; inspect context before drawing conclusions.'
-            : 'The recorded pattern is consistent in the available feedback.',
+            ? 'Confirmed and not-confirmed outcomes are mixed; inspect context before drawing conclusions.'
+            : 'The recorded experiment outcome pattern is consistent in the available sample.',
       advisoryOnly: true,
     };
   });
 
   return {
-    generatedFrom: 'opportunity_learning_insights',
+    generatedFrom: 'completed_opportunity_experiment_results',
     classified,
     contradictions,
     recommendations,
     limitations: [
-      'Classification uses deterministic keyword rules and may be incomplete.',
-      'Outcome profiles describe recorded feedback and do not establish causation.',
+      'Only feedback linked to completed experiment results is eligible for new Learning Insight generation.',
+      'The sample contains operator-recorded experiments, not independently audited outcomes.',
+      'The Wilson interval describes the observed confirmed-outcome rate among experiments reporting this factor; it does not measure causal impact.',
+      'Inconclusive results are reported separately and excluded from the confirmed-rate denominator.',
       'Evidence strength is a recurrence heuristic, not statistical confidence.',
       'Recommendations are advisory and require operator review.',
     ],

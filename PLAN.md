@@ -76,8 +76,8 @@ Generic context items, provenance, priority/confidence, lifecycle/validity, retr
 ### Phase 4 — Opportunity and validation (implemented v1)
 Structured opportunities with conservative economic-mechanism gate and evidence snapshots; validation/research records for evidence, findings, unknowns, and conclusions.
 
-### Phase 5 — Scoring, ranking, feedback, and learning (implemented v1)
-Immutable operator score snapshots, deterministic ranking, append-only realized-outcome feedback, recurring Learning Insight candidates, and mandatory human review.
+### Phase 5 — Scoring, ranking, feedback, and learning (implemented v1/v2)
+Immutable operator score snapshots, deterministic ranking, append-only realized-outcome feedback, recurring Learning Insight candidates derived only from completed experiment results, descriptive outcome-rate intervals, and mandatory human review with append-only history.
 
 ### Phase 6 — AI Runtime and bounded Research Loop (implemented v1/v2)
 Provider-neutral AI contract, Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token tracking, and one operator-triggered research cycle. Research Loop assembles a bounded immutable Context Package from opportunity evidence, processed operator-supplied documents, accepted Learning Insights, and eligible active Context Items. Each run records the package identity and selection provenance. Findings remain unverified pending operator review.
@@ -119,4 +119,4 @@ Implementation exists; types and runtime validation are present; relevant tests 
 
 ## 13. Next implementation step
 
-Evaluate Learning Insights against verified experiment outcomes. Expose sample size, outcome basis, uncertainty, and review history without automatic policy changes.
+Improve review ergonomics and provenance drill-down for Learning Insights; retain operator authority and do not change ranking or opportunity policies.

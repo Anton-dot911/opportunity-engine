@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Learning evaluation from verified experiment outcomes
+## Current milestone: Learning review and provenance improvements
 
-Improve evidence quality and reporting for recurring factors without automatic policy changes.
+Learning candidates are now generated only from completed experiment results, with sample size, outcome basis, Wilson interval, uncertainty label, and review history.
 
 ## Completed
 
@@ -44,7 +44,7 @@ Improve evidence quality and reporting for recurring factors without automatic p
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Learning evaluation from verified experiment outcomes | Report outcome basis, sample size, uncertainty, and review history for recurring Learning Insights | Evaluation metadata is derived from verified immutable experiment results; operator review remains mandatory |
+| Learning evaluation from completed experiment outcomes | Generate recurring factors only from completed experiment results; report sample size, outcome basis, uncertainty, and review history | Manual feedback is excluded from candidate generation; result IDs are traceable; review remains mandatory |
 
 | Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |
 
