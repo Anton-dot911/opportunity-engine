@@ -27,7 +27,7 @@ function asStrings(value: unknown): string[] {
 }
 
 export function normalizeLearningFactor(statement: string): string {
-  return statement.trim().toLowerCase().replace(/\\s+/g, ' ');
+  return statement.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export function aggregateLearningFactors(rows: FeedbackRow[]) {
