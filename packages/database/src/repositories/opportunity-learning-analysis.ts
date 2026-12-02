@@ -49,7 +49,7 @@ export function calculateLearningEvidenceStrength(supportCount: number, opportun
 export function calculateWilsonInterval(successes: number, trials: number) {
   if (trials <= 0) return null;
   const n = trials;
-  const p = Math.min(1, Math.max(0, successes)) / n;
+  const p = Math.min(n, Math.max(0, successes)) / n;
   const z = 1.96;
   const denominator = 1 + (z * z) / n;
   const center = (p + (z * z) / (2 * n)) / denominator;

@@ -71,7 +71,8 @@ export function LearningWorkspace() {
     try {
       const response = await fetch('/api/learning/insights/' + insightId + '/reviews');
       if (!response.ok) throw new Error('Не вдалося завантажити історію перевірок.');
-      setReviews((current) => ({ ...current, [insightId]: await response.json() as Review[] }));
+      const entries = await response.json() as Review[];
+      setReviews((current) => ({ ...current, [insightId]: entries }));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Помилка історії.');
     }
