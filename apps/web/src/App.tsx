@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { ExperimentWorkspace } from './ExperimentWorkspace.js';
+import { LearningWorkspace } from './LearningWorkspace.js';
 
 type Health = { status: 'ok'; service: string; timestamp: string };
 type SourceType = 'url' | 'rss' | 'atom' | 'upload' | 'api';
@@ -264,6 +265,7 @@ export function App() {
         </div>
       </section>
       <ExperimentWorkspace />
+      <LearningWorkspace />
       <footer>Opportunity Engine · Operator-assisted by design</footer>
     </main>
   );

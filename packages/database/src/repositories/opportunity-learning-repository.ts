@@ -5,7 +5,8 @@ import { analyzeLearningInsights, type LearningInsight } from './opportunity-lea
 type FeedbackRow = {
   id: string;
   opportunity_id: string;
-  outcome: 'achieved' | 'partially_achieved' | 'not_achieved' | 'unknown';
+  experiment_result_id: string | null;
+  experiment_outcome: 'confirmed' | 'not_confirmed' | 'inconclusive' | null;
   success_factors: unknown;
   failure_factors: unknown;
 };
@@ -14,6 +15,7 @@ type Aggregate = {
   kind: 'success_factor' | 'failure_factor';
   statement: string;
   feedbackIds: Set<string>;
+  experimentResultIds: Set<string>;
   opportunityIds: Set<string>;
   outcomes: Record<string, number>;
 };
@@ -31,6 +33,7 @@ export function normalizeLearningFactor(statement: string): string {
 export function aggregateLearningFactors(rows: FeedbackRow[]) {
   const aggregates = new Map<string, Aggregate>();
   for (const row of rows) {
+    if (!row.experiment_result_id || !row.experiment_outcome) continue;
     const groups = [
       { kind: 'success_factor' as const, values: asStrings(row.success_factors) },
       { kind: 'failure_factor' as const, values: asStrings(row.failure_factors) },
@@ -44,12 +47,21 @@ export function aggregateLearningFactors(rows: FeedbackRow[]) {
         const key = group.kind + ':' + normalized;
         let aggregate = aggregates.get(key);
         if (!aggregate) {
-          aggregate = { kind: group.kind, statement: statement.trim(), feedbackIds: new Set(), opportunityIds: new Set(), outcomes: {} };
+          aggregate = {
+            kind: group.kind,
+            statement: statement.trim(),
+            feedbackIds: new Set(),
+            experimentResultIds: new Set(),
+            opportunityIds: new Set(),
+            outcomes: {},
+          };
           aggregates.set(key, aggregate);
         }
         aggregate.feedbackIds.add(row.id);
+        aggregate.experimentResultIds.add(row.experiment_result_id);
         aggregate.opportunityIds.add(row.opportunity_id);
-        aggregate.outcomes[row.outcome] = (aggregate.outcomes[row.outcome] ?? 0) + 1;
+        aggregate.outcomes[row.experiment_outcome] =
+          (aggregate.outcomes[row.experiment_outcome] ?? 0) + 1;
       }
     }
   }
@@ -61,8 +73,14 @@ export function aggregateLearningFactors(rows: FeedbackRow[]) {
 export class OpportunityLearningRepository {
   async generate() {
     const result = await pool.query<FeedbackRow>(
-      `SELECT id, opportunity_id, outcome, success_factors, failure_factors
-       FROM opportunity_feedback ORDER BY created_at ASC, id ASC`,
+      `SELECT f.id, f.opportunity_id, r.id AS experiment_result_id,
+              r.outcome AS experiment_outcome, r.success_factors, r.failure_factors
+       FROM opportunity_feedback f
+       INNER JOIN opportunity_experiments e
+         ON e.id = f.experiment_id AND e.status = 'completed'
+       INNER JOIN opportunity_experiment_results r
+         ON r.experiment_id = e.id
+       ORDER BY r.created_at ASC, r.id ASC`,
     );
     const candidates = aggregateLearningFactors(result.rows);
     const created = [];
@@ -71,27 +89,36 @@ export class OpportunityLearningRepository {
       const fingerprint = createHash('sha256').update(item.key).digest('hex');
       const upserted = await pool.query(
         `INSERT INTO opportunity_learning_insights
-         (fingerprint, kind, statement, support_count, opportunity_count, feedback_ids, outcome_counts)
-         VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb)
+         (fingerprint, kind, statement, support_count, opportunity_count, feedback_ids,
+          experiment_result_ids, outcome_counts)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb)
          ON CONFLICT (fingerprint) DO UPDATE SET
            support_count = EXCLUDED.support_count,
            opportunity_count = EXCLUDED.opportunity_count,
            feedback_ids = EXCLUDED.feedback_ids,
+           experiment_result_ids = EXCLUDED.experiment_result_ids,
            outcome_counts = EXCLUDED.outcome_counts
          WHERE opportunity_learning_insights.support_count IS DISTINCT FROM EXCLUDED.support_count
             OR opportunity_learning_insights.opportunity_count IS DISTINCT FROM EXCLUDED.opportunity_count
             OR opportunity_learning_insights.feedback_ids IS DISTINCT FROM EXCLUDED.feedback_ids
+            OR opportunity_learning_insights.experiment_result_ids IS DISTINCT FROM EXCLUDED.experiment_result_ids
             OR opportunity_learning_insights.outcome_counts IS DISTINCT FROM EXCLUDED.outcome_counts
          RETURNING *, (xmax = 0) AS was_created`,
-        [fingerprint, item.kind, item.statement, item.feedbackIds.size, item.opportunityIds.size,
-         JSON.stringify([...item.feedbackIds]), JSON.stringify(item.outcomes)],
+        [fingerprint, item.kind, item.statement, item.experimentResultIds.size,
+          item.opportunityIds.size, JSON.stringify([...item.feedbackIds]),
+          JSON.stringify([...item.experimentResultIds]), JSON.stringify(item.outcomes)],
       );
       if (upserted.rows[0]) {
         if (upserted.rows[0].was_created) created.push(upserted.rows[0]);
         else refreshed += 1;
       }
     }
-    return { scannedFeedback: result.rows.length, qualifyingPatterns: candidates.length, created, refreshed };
+    return {
+      scannedExperimentFeedback: result.rows.length,
+      qualifyingPatterns: candidates.length,
+      created,
+      refreshed,
+    };
   }
 
   async list(status?: string) {
@@ -107,7 +134,7 @@ export class OpportunityLearningRepository {
   async analyze() {
     const result = await pool.query<LearningInsight>(
       `SELECT id, kind, statement, support_count, opportunity_count,
-              feedback_ids, outcome_counts, status
+              feedback_ids, experiment_result_ids, outcome_counts, status
        FROM opportunity_learning_insights
        ORDER BY created_at DESC, id DESC`,
     );

@@ -127,6 +127,7 @@ export class ContextPackageRepository {
         supportCount: item.support_count ?? null,
         opportunityCount: item.opportunity_count ?? null,
         outcomeCounts: item.outcome_counts ?? null,
+        experimentResultIds: item.experiment_result_ids ?? [],
       }));
     const includedLearningInsightIds: string[] = [];
     for (const item of learningItems) {
@@ -161,7 +162,12 @@ export class ContextPackageRepository {
       actualSerializedChars: serializedChars,
       limits: { evidenceRecords: 30, acceptedLearningInsights: 20, activeContextItems: 25, excerptChars: 1200 },
       ordering: 'evidence_id_order_learning_relevance_order_context_priority',
-      eligibility: { contextStatus: 'active', validAtBuildTime: true, learningInsightStatus: 'accepted' },
+      eligibility: {
+        contextStatus: 'active',
+        validAtBuildTime: true,
+        learningInsightStatus: 'accepted',
+        learningInsightBasis: 'completed_experiment_results',
+      },
       included: {
         evidenceRecordIds: includedEvidenceIds,
         learningInsightIds: includedLearningInsightIds,

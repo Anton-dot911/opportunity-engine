@@ -14,9 +14,11 @@ export class OpportunityResearchLoopRepository {
       [opportunityId],
     );
     const learning = await pool.query(
-      `SELECT id, kind, statement, support_count, opportunity_count, outcome_counts
+      `SELECT id, kind, statement, support_count, opportunity_count, outcome_counts,
+              experiment_result_ids
        FROM opportunity_learning_insights
        WHERE status='accepted'
+         AND jsonb_array_length(experiment_result_ids) > 0
        ORDER BY opportunity_count DESC, support_count DESC, id ASC
        LIMIT 50`,
     );
