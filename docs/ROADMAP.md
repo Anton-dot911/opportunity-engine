@@ -1,52 +1,44 @@
 # Implementation Roadmap
 
-## Current milestone: Learning review and provenance improvements
+## Current milestone: Learning evidence provenance drill-down
 
-Learning candidates are now generated only from completed experiment results, with sample size, outcome basis, Wilson interval, uncertainty label, and review history.
+Learning Insights are generated from completed experiment results, evaluated descriptively, and reviewed by an operator. Each insight can now be expanded to inspect its supporting experiment results, linked opportunities, recorded findings, metrics, factors, and evidence payloads.
 
 ## Completed
 
 - [x] Foundation: pnpm workspace, React/Vite operator UI, Fastify API, PostgreSQL, migrations, Docker Compose, and existing quality workflow.
-- [x] Source Registry and operator-triggered RSS/Atom ingestion with run tracking, normalization, and deduplication.
-- [x] Secure article fetching and Readability extraction with HTTP(S) validation, bounded redirects, timeout, response-type checks, streamed byte limits, and SSRF protections.
-- [x] Deterministic Signal Engine v1 with source-document and evidence-excerpt linkage.
-- [x] Entity & Relationship Layer v1 with heuristic organization mentions and evidence-backed relationships/review states.
-- [x] Hypothesis Engine v1/v2 with recurring signal patterns, organization/category grouping, at least two distinct source documents, and evidence links.
-- [x] Context Layer v1: generic context items with provenance, priority, confidence, lifecycle, validity, tags, retrieval, and operator review API.
-- [x] Context Packages v1: task-specific selection of eligible context items and immutable snapshots with retrieval API.
-- [x] Context Package integration in Research Loop: each bounded operator-triggered run persists a package/snapshot reference and passes only the package content to AI Runtime.
-- [x] Opportunity Engine v1: structured opportunities, conservative economic-mechanism gate, and evidence snapshots.
-- [x] Opportunity Validation and Research records: structured questions/plans, findings, evidence, unknowns, and conclusions.
-- [x] Opportunity Scoring v1: immutable operator-assessed six-dimension snapshots with coverage and unknown handling.
-- [x] Opportunity Ranking v1: deterministic advisory ordering using eligible score snapshots; no lifecycle changes.
-- [x] Opportunity Feedback v1: append-only realized outcomes, metrics, and operator-entered lessons.
-- [x] Opportunity Learning v1: recurring factors across distinct opportunities, explicit human review, and append-only review history.
-- [x] AI Runtime v1: provider-neutral structured generation contract, Anthropic adapter, versioned prompts, bounded timeout/retry, execution logs, token usage, and optional cost estimate.
-- [x] Research Loop v1/v2: one bounded operator-triggered cycle over stored opportunity evidence, linked external source documents, and accepted Learning Insights; findings remain unverified pending operator review.
-- [x] Experiment Tracker v1: draft → explicit operator approval → start → immutable result; completion atomically appends linked Opportunity Feedback.
-- [x] Operator Experiment Workflow v1: opportunity-scoped UI, editable buyer-demand/pricing/operational-feasibility templates, explicit approval/start controls, immutable result submission, and completed-result visibility.
-- [x] Manual URL/document ingestion: operator URLs use the shared secure article processor; TXT/Markdown uploads are normalized, SHA-256 deduplicated, and stored with provenance.
-- [x] Scheduled source collection: opt-in RSS/Atom schedules, bounded batches, database-safe claims, observable run history, idempotent writes, and capped exponential retry backoff.
+- [x] Source Registry, operator-triggered and scheduled RSS/Atom ingestion, normalization, deduplication, and run history.
+- [x] Secure article fetching and Readability extraction with bounded redirects, timeouts, response limits, and SSRF protections.
+- [x] Deterministic Signal Engine and Entity/Relationship Layer with evidence-linked candidates and review states.
+- [x] Hypothesis Engine with recurring signal patterns and distinct source-document evidence.
+- [x] Generic Context Layer, Context Packages, immutable snapshots, retrieval, and Research Loop integration.
+- [x] Structured Opportunity Engine with conservative economic-mechanism gate and evidence snapshots.
+- [x] Validation and Research records for questions, findings, evidence, unknowns, and conclusions.
+- [x] Immutable six-dimension operator score snapshots and deterministic advisory ranking.
+- [x] Append-only Opportunity Feedback from operator-recorded outcomes.
+- [x] Provider-neutral AI Runtime v1 with Anthropic adapter, structured output validation, prompt versioning, bounded timeout/retry, execution logs, token usage, and optional cost estimate.
+- [x] Bounded operator-triggered Research Loop v1/v2 with immutable Context Package provenance.
+- [x] Operator-approved Experiment Tracker: draft → approval → start → immutable result; completion atomically appends linked feedback.
+- [x] Experiment-backed Learning Insights: recurring factors across distinct opportunities, descriptive outcome analysis, Wilson intervals, uncertainty labels, and mandatory human review.
+- [x] Append-only Learning Insight review history.
+- [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.
 
 ## Current implementation limitations
 
-- Signal and entity extraction are deterministic heuristics; false positives are expected and require review.
+- Signal and entity extraction are deterministic heuristics; false positives require review.
 - Entity mentions are not globally resolved or guaranteed to identify the same real-world organization.
-- Entity-aware hypotheses do not establish causation, customer demand, or a validated business opportunity.
-- Opportunity generation uses a conservative heuristic economic-mechanism gate; economics remain unknown/null until supported by evidence.
-
-- Research Loop packages are bounded by item counts and a serialized-size budget; only active, currently valid Context Items and accepted Learning Insights are eligible.
-- External Research Connector accepts operator-supplied URLs only; it does not discover URLs or autonomously search the web.
-- AI Runtime currently ships one concrete provider adapter (Anthropic). Cost is estimated only when explicit token rates are configured.
-- Experiment Tracker records and governs tests; the application does not perform real-world experiments or external actions on the operator's behalf.
+- Hypotheses do not establish causation, customer demand, or opportunity viability.
+- Economics remain unknown/null until supported by evidence.
+- Research Loop uses bounded context packages and operator-supplied external URLs; it does not autonomously discover sources.
+- AI Runtime currently has one concrete provider adapter (Anthropic); cost is estimated only when explicit token rates are configured.
+- Experiment Tracker records and governs tests; the application does not perform real-world experiments or external actions.
+- Learning outcome rates are descriptive; Wilson intervals do not establish causal effects or forecast future outcomes.
 
 ## Next milestones
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Learning evaluation from completed experiment outcomes | Generate recurring factors only from completed experiment results; report sample size, outcome basis, uncertainty, and review history | Manual feedback is excluded from candidate generation; result IDs are traceable; review remains mandatory |
-
-| Entity resolution improvements | Introduce reviewable canonical entity matching only when supported by evidence and tests | Candidate merges retain provenance, confidence, and reversible human review |
+| Canonical entity resolution | Reviewable matching candidates for repeated entity mentions, retaining source evidence and reversible human decisions | Tests cover false-positive prevention, provenance retention, and reversible merge/reject decisions |
 
 ## Delivery and autonomy policy
 

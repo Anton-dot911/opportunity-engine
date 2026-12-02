@@ -39,6 +39,17 @@ export function registerOpportunityLearningRoutes(
     }
   });
 
+  app.get('/api/learning/insights/:id/evidence', async (request, reply) => {
+    const id = idSchema.safeParse((request.params as { id: string }).id);
+    if (!id.success) return reply.code(400).send({ error: 'VALIDATION_ERROR' });
+    try {
+      return await repository.listEvidence(id.data);
+    } catch (error) {
+      app.log.error(error);
+      return reply.code(503).send({ error: 'OPPORTUNITY_LEARNING_EVIDENCE_UNAVAILABLE' });
+    }
+  });
+
   app.get('/api/learning/insights/:id/reviews', async (request, reply) => {
     const id = idSchema.safeParse((request.params as { id: string }).id);
     if (!id.success) return reply.code(400).send({ error: 'VALIDATION_ERROR' });

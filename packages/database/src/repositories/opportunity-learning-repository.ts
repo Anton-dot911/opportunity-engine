@@ -141,6 +141,46 @@ export class OpportunityLearningRepository {
     return analyzeLearningInsights(result.rows);
   }
 
+  async listEvidence(id: string) {
+    const result = await pool.query(
+      `SELECT
+         r.id AS experiment_result_id,
+         r.outcome,
+         r.actual_metrics,
+         r.success_factors,
+         r.failure_factors,
+         r.findings,
+         r.evidence,
+         r.recorded_by,
+         r.occurred_at,
+         r.created_at AS result_recorded_at,
+         e.id AS experiment_id,
+         e.title AS experiment_title,
+         e.hypothesis AS experiment_hypothesis,
+         e.method AS experiment_method,
+         e.success_criteria,
+         e.timebox_days,
+         e.budget_estimate,
+         e.currency,
+         e.approved_by,
+         e.approved_at,
+         e.started_at,
+         e.completed_at,
+         o.id AS opportunity_id,
+         o.title AS opportunity_title,
+         o.status AS opportunity_status
+       FROM opportunity_learning_insights i
+       CROSS JOIN LATERAL jsonb_array_elements_text(i.experiment_result_ids) AS result_ref(result_id)
+       INNER JOIN opportunity_experiment_results r ON r.id::text = result_ref.result_id
+       INNER JOIN opportunity_experiments e ON e.id = r.experiment_id
+       INNER JOIN opportunities o ON o.id = e.opportunity_id
+       WHERE i.id = $1
+       ORDER BY r.occurred_at ASC NULLS LAST, r.created_at ASC, r.id ASC`,
+      [id],
+    );
+    return result.rows;
+  }
+
   async listReviews(id: string) {
     const result = await pool.query(
       'SELECT * FROM opportunity_learning_reviews WHERE insight_id = $1 ORDER BY reviewed_at DESC, id DESC',
