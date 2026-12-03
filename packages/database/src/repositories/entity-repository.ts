@@ -133,8 +133,8 @@ export class EntityRepository {
           AND left_entity.core_name = right_entity.core_name
           AND left_entity.normalized_name <> right_entity.normalized_name
          WHERE length(left_entity.core_name) >= 2
-           AND (left_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)
-             OR right_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)
+           AND (left_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)$'
+             OR right_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)$')
          ORDER BY left_entity.core_name, left_entity.id, right_entity.id
          LIMIT $1
        ),
