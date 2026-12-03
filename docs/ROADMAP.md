@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Canonical entity match candidates
+## Current milestone: Canonical entity match review
 
-The Entity Layer can extract organization mentions, but the same real-world organization may appear under different legal suffixes. This milestone adds deterministic, conservative match suggestions and exposes their supporting source mentions. It does not merge entities or decide identity automatically.
+The first matching slice now creates deterministic candidates when organization names share the same normalized core after removing a recognized legal suffix. Candidates retain recent source-mention evidence and are available through read-only and scan API endpoints. No identity decision or merge is made automatically.
 
 ## Completed
 
@@ -21,12 +21,15 @@ The Entity Layer can extract organization mentions, but the same real-world orga
 - [x] Operator-approved Experiment Tracker: draft → approval → start → immutable result; completion atomically appends linked feedback.
 - [x] Experiment-backed Learning Insights: recurring factors across distinct opportunities, descriptive outcome analysis, Wilson intervals, uncertainty labels, and mandatory human review.
 - [x] Append-only Learning Insight review history.
-- [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.\n- [x] Canonical Entity Match Candidates v1: deterministic legal-suffix normalization, idempotent candidate persistence, bounded evidence snapshots, and read/scan API.
+- [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.
+- [x] Canonical Entity Match Candidates v1: deterministic legal-suffix normalization, idempotent candidate persistence, bounded evidence snapshots, and read/scan API.
 
 ## Current implementation limitations
 
 - Signal and entity extraction are deterministic heuristics; false positives require review.
 - Entity mentions are not globally resolved or guaranteed to identify the same real-world organization.
+- Candidate generation only handles exact normalized-core matches after removing a recognized legal suffix; it intentionally does not use fuzzy similarity.
+- A candidate is a review lead, not proof that two records identify the same legal entity.
 - Hypotheses do not establish causation, customer demand, or opportunity viability.
 - Economics remain unknown/null until supported by evidence.
 - Research Loop uses bounded context packages and operator-supplied external URLs; it does not autonomously discover sources.
