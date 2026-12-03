@@ -9,6 +9,7 @@ import { registerManualIngestionRoutes } from './ingestion/manual-ingestion-rout
 import { registerDocumentProcessingRoutes } from './ingestion/document-processing-routes.js';
 import { registerSignalRoutes } from './signals/signal-routes.js';
 import { registerEntityRoutes } from './entities/entity-routes.js';
+import { registerEntityMatchCandidateRoutes } from './entities/entity-match-candidate-routes.js';
 import { registerHypothesisRoutes } from './hypotheses/hypothesis-routes.js';
 import { registerContextRoutes } from './context/context-routes.js';
 import { registerContextPackageRoutes } from './context/context-package-routes.js';
@@ -82,6 +83,7 @@ export function buildApp() {
   registerDocumentProcessingRoutes(app);
   registerSignalRoutes(app);
   registerEntityRoutes(app);
+  registerEntityMatchCandidateRoutes(app);
   registerHypothesisRoutes(app);
   registerContextRoutes(app);
   registerContextPackageRoutes(app);

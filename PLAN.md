@@ -42,6 +42,7 @@ Out of scope: unrestricted autonomous browsing; autonomous spending, purchases, 
 - F11 Append-only feedback and experiment-backed Learning Insights.
 - F12 Operator-approved experiment lifecycle and immutable results.
 - F13 Learning review, statistical evaluation, and evidence provenance drill-down.
+- F14 Canonical entity resolution with reviewable identity-match candidates and reversible human decisions.
 
 ## 5. Opportunity definition
 
@@ -91,7 +92,7 @@ This is a connected operator-assisted workflow, not an autonomous continuous dis
 
 ## 10. Engineering rules
 
-Strict TypeScript; runtime validation at boundaries; domain logic independent of UI and provider SDKs; migrations for schema changes; idempotent ingestion; structured logs with run IDs; schema-validated AI output; no fabricated evidence; unit and integration tests; small reviewable changes; docs updated with behavior. Do not add infrastructure without a concrete requirement. Do not create new CI workflows unless explicitly requested.
+Strict TypeScript; runtime validation at boundaries; domain logic independent of UI and provider SDKs; migrations for schema changes; idempotent ingestion; structured logs with run IDs; schema-validated AI output; no fabricated evidence; unit and integration tests; docs updated with behavior. Do not add infrastructure without a concrete requirement. Do not create new CI workflows unless explicitly requested.
 
 ## 11. Definition of Done
 
@@ -100,7 +101,7 @@ Implementation exists; types and runtime validation are present; relevant tests 
 ## 12. Current implementation status
 
 - Discovery: RSS/Atom ingestion, secure article processing, manual URL/document intake, scheduled collection with bounded retries, run history, and provenance.
-- Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states. Global entity resolution remains limited.
+- Signal/Entity Layer: deterministic heuristic candidate signals, organization mentions, and evidence-linked relationships with review states. Canonical entity resolution now proposes conservative candidates only when organization names become identical after removing a recognized legal suffix; each candidate retains recent source-mention evidence. No automatic entity merge occurs.
 - Hypothesis Engine: recurring signal patterns grouped by organization/category with distinct-document evidence; these are research leads, not proof of demand or viability.
 - Context Layer: generic context items, provenance, lifecycle, retrieval, task-specific packages, and immutable snapshots integrated into Research Loop.
 - Opportunity/Validation: structured opportunities, conservative economic-mechanism gate, evidence snapshots, validations, research findings, unknowns, and conclusions.
@@ -112,4 +113,4 @@ Implementation exists; types and runtime validation are present; relevant tests 
 
 ## 13. Next implementation step
 
-Improve canonical entity resolution only where evidence supports reviewable, reversible matching; do not infer identity from weak name similarity.
+Add an operator review surface for canonical entity match candidates, with explicit accept/reject actions and reversible decisions. Candidate identity suggestions must remain distinct from confirmed entity identity.

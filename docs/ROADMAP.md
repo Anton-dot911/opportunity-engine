@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Learning evidence provenance drill-down
+## Current milestone: Canonical entity match review
 
-Learning Insights are generated from completed experiment results, evaluated descriptively, and reviewed by an operator. Each insight can now be expanded to inspect its supporting experiment results, linked opportunities, recorded findings, metrics, factors, and evidence payloads.
+The first matching slice now creates deterministic candidates when organization names share the same normalized core after removing a recognized legal suffix. Candidates retain recent source-mention evidence and are available through read-only and scan API endpoints. No identity decision or merge is made automatically.
 
 ## Completed
 
@@ -22,11 +22,14 @@ Learning Insights are generated from completed experiment results, evaluated des
 - [x] Experiment-backed Learning Insights: recurring factors across distinct opportunities, descriptive outcome analysis, Wilson intervals, uncertainty labels, and mandatory human review.
 - [x] Append-only Learning Insight review history.
 - [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.
+- [x] Canonical Entity Match Candidates v1: deterministic legal-suffix normalization, idempotent candidate persistence, bounded evidence snapshots, and read/scan API.
 
 ## Current implementation limitations
 
 - Signal and entity extraction are deterministic heuristics; false positives require review.
 - Entity mentions are not globally resolved or guaranteed to identify the same real-world organization.
+- Candidate generation only handles exact normalized-core matches after removing a recognized legal suffix; it intentionally does not use fuzzy similarity.
+- A candidate is a review lead, not proof that two records identify the same legal entity.
 - Hypotheses do not establish causation, customer demand, or opportunity viability.
 - Economics remain unknown/null until supported by evidence.
 - Research Loop uses bounded context packages and operator-supplied external URLs; it does not autonomously discover sources.
@@ -38,7 +41,8 @@ Learning Insights are generated from completed experiment results, evaluated des
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Canonical entity resolution | Reviewable matching candidates for repeated entity mentions, retaining source evidence and reversible human decisions | Tests cover false-positive prevention, provenance retention, and reversible merge/reject decisions |
+| Canonical entity resolution — review | Candidate review UI with evidence drill-down and explicit accept/reject actions | Tests cover review decisions, evidence visibility, and no implicit merge |
+| Canonical entity resolution — merge | Transactional merge with full provenance, reference migration, audit trail, and undo | Integration tests prove atomicity, reference preservation, and reversible merge |
 
 ## Delivery and autonomy policy
 
