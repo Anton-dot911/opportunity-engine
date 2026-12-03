@@ -21,7 +21,7 @@ The Entity Layer can extract organization mentions, but the same real-world orga
 - [x] Operator-approved Experiment Tracker: draft → approval → start → immutable result; completion atomically appends linked feedback.
 - [x] Experiment-backed Learning Insights: recurring factors across distinct opportunities, descriptive outcome analysis, Wilson intervals, uncertainty labels, and mandatory human review.
 - [x] Append-only Learning Insight review history.
-- [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.
+- [x] Learning Evidence Drill-down: supporting experiment results, linked opportunities, hypothesis/method/success criteria, operator-recorded findings, metrics, factors, and evidence payloads.\n- [x] Canonical Entity Match Candidates v1: deterministic legal-suffix normalization, idempotent candidate persistence, bounded evidence snapshots, and read/scan API.
 
 ## Current implementation limitations
 
