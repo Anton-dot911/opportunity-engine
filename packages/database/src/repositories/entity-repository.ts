@@ -5,6 +5,25 @@ type EntityExtraction = {
 };
 
 export type EntitySourceDocument = { id: string; content: string };
+export type EntityMatchEvidence = {
+  mentionId: string;
+  documentId: string;
+  excerpt: string;
+  createdAt: string;
+};
+export type EntityMatchCandidate = {
+  id: string;
+  left_entity_id: string;
+  left_entity_name: string;
+  right_entity_id: string;
+  right_entity_name: string;
+  normalized_core_name: string;
+  match_rule: 'same_name_without_legal_suffix';
+  left_evidence: EntityMatchEvidence[];
+  right_evidence: EntityMatchEvidence[];
+  review_status: 'pending' | 'rejected' | 'merged';
+  created_at: string;
+};
 
 export class EntityRepository {
   async claimDocuments(limit = 10): Promise<EntitySourceDocument[]> {
@@ -89,5 +108,117 @@ export class EntityRepository {
        entity_processing_started_at = NULL, entity_processing_error = $2 WHERE id = $1`,
       [id, error.slice(0, 1000)],
     );
+  }
+
+  async generateMatchCandidates(limit = 500): Promise<{ candidatesCreated: number; candidatesRefreshed: number }> {
+    const result = await pool.query(
+      `WITH normalized AS (
+         SELECT id, normalized_name,
+           regexp_replace(
+             normalized_name,
+             '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)$',
+             ''
+           ) AS core_name
+         FROM entities
+         WHERE entity_type = 'organization'
+       ),
+       pairs AS (
+         SELECT left_entity.id AS left_id, right_entity.id AS right_id,
+           left_entity.core_name,
+           left_entity.normalized_name AS left_name,
+           right_entity.normalized_name AS right_name
+         FROM normalized left_entity
+         JOIN normalized right_entity
+           ON left_entity.id < right_entity.id
+          AND left_entity.core_name = right_entity.core_name
+          AND left_entity.normalized_name <> right_entity.normalized_name
+         WHERE length(left_entity.core_name) >= 2
+           AND left_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)$'
+           AND right_entity.normalized_name ~ '\\s+(llc|l l c|inc|incorporated|ltd|limited|gmbh|plc|corp|corporation|тов|пп|ат|прат|фоп)$'
+         ORDER BY left_entity.core_name, left_entity.id, right_entity.id
+         LIMIT $1
+       ),
+       candidates AS (
+         SELECT pairs.*,
+           left_mentions.evidence AS left_evidence,
+           right_mentions.evidence AS right_evidence
+         FROM pairs
+         JOIN LATERAL (
+           SELECT jsonb_agg(jsonb_build_object(
+             'mentionId', mention.id,
+             'documentId', mention.document_id,
+             'excerpt', mention.evidence_excerpt,
+             'createdAt', mention.created_at
+           ) ORDER BY mention.created_at DESC) AS evidence
+           FROM (
+             SELECT id, document_id, evidence_excerpt, created_at
+             FROM entity_mentions
+             WHERE entity_id = pairs.left_id
+             ORDER BY created_at DESC
+             LIMIT 5
+           ) mention
+         ) left_mentions ON left_mentions.evidence IS NOT NULL
+         JOIN LATERAL (
+           SELECT jsonb_agg(jsonb_build_object(
+             'mentionId', mention.id,
+             'documentId', mention.document_id,
+             'excerpt', mention.evidence_excerpt,
+             'createdAt', mention.created_at
+           ) ORDER BY mention.created_at DESC) AS evidence
+           FROM (
+             SELECT id, document_id, evidence_excerpt, created_at
+             FROM entity_mentions
+             WHERE entity_id = pairs.right_id
+             ORDER BY created_at DESC
+             LIMIT 5
+           ) mention
+         ) right_mentions ON right_mentions.evidence IS NOT NULL
+       )
+       INSERT INTO entity_match_candidates (
+         left_entity_id, right_entity_id, match_rule, normalized_core_name,
+         left_evidence, right_evidence
+       )
+       SELECT left_id, right_id, 'same_name_without_legal_suffix', core_name,
+         left_evidence, right_evidence
+       FROM candidates
+       ON CONFLICT (left_entity_id, right_entity_id) DO UPDATE
+       SET left_evidence = EXCLUDED.left_evidence,
+           right_evidence = EXCLUDED.right_evidence,
+           updated_at = now()
+       WHERE entity_match_candidates.review_status = 'pending'
+       RETURNING (xmax = 0) AS inserted`,
+      [Math.max(1, Math.min(5000, Math.floor(limit)))],
+    );
+    let candidatesCreated = 0;
+    let candidatesRefreshed = 0;
+    for (const row of result.rows as Array<{ inserted: boolean }>) {
+      if (row.inserted) candidatesCreated += 1;
+      else candidatesRefreshed += 1;
+    }
+    return { candidatesCreated, candidatesRefreshed };
+  }
+
+  async listMatchCandidates(limit = 50): Promise<EntityMatchCandidate[]> {
+    const result = await pool.query(
+      `SELECT candidate.id,
+        candidate.left_entity_id,
+        left_entity.canonical_name AS left_entity_name,
+        candidate.right_entity_id,
+        right_entity.canonical_name AS right_entity_name,
+        candidate.normalized_core_name,
+        candidate.match_rule,
+        candidate.left_evidence,
+        candidate.right_evidence,
+        candidate.review_status,
+        candidate.created_at
+       FROM entity_match_candidates candidate
+       JOIN entities left_entity ON left_entity.id = candidate.left_entity_id
+       JOIN entities right_entity ON right_entity.id = candidate.right_entity_id
+       WHERE candidate.review_status = 'pending'
+       ORDER BY candidate.created_at DESC, candidate.id
+       LIMIT $1`,
+      [Math.max(1, Math.min(200, Math.floor(limit)))],
+    );
+    return result.rows as EntityMatchCandidate[];
   }
 }

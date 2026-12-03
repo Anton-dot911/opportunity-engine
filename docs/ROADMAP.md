@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
-## Current milestone: Learning evidence provenance drill-down
+## Current milestone: Canonical entity match candidates
 
-Learning Insights are generated from completed experiment results, evaluated descriptively, and reviewed by an operator. Each insight can now be expanded to inspect its supporting experiment results, linked opportunities, recorded findings, metrics, factors, and evidence payloads.
+The Entity Layer can extract organization mentions, but the same real-world organization may appear under different legal suffixes. This milestone adds deterministic, conservative match suggestions and exposes their supporting source mentions. It does not merge entities or decide identity automatically.
 
 ## Completed
 
@@ -38,7 +38,8 @@ Learning Insights are generated from completed experiment results, evaluated des
 
 | Milestone | Deliverable | Exit evidence |
 |---|---|---|
-| Canonical entity resolution | Reviewable matching candidates for repeated entity mentions, retaining source evidence and reversible human decisions | Tests cover false-positive prevention, provenance retention, and reversible merge/reject decisions |
+| Canonical entity resolution — review | Candidate review UI with evidence drill-down and explicit accept/reject actions | Tests cover review decisions, evidence visibility, and no implicit merge |
+| Canonical entity resolution — merge | Transactional merge with full provenance, reference migration, audit trail, and undo | Integration tests prove atomicity, reference preservation, and reversible merge |
 
 ## Delivery and autonomy policy
 
